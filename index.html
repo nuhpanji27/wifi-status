@@ -312,9 +312,9 @@
     </div>
 
     <div class="field-group">
-      <label for="clientSelect">Pilih Nama Client</label>
+      <label for="clientSelect">Pilih Nama Pelanggan</label>
       <select id="clientSelect">
-        <option value="">-- Pilih nama client --</option>
+        <option value="">-- Pilih nama pelanggan --</option>
       </select>
     </div>
 
@@ -328,7 +328,7 @@
 
     <div id="resultBox" class="result-box">
       <div id="statusBadge" class="badge"><span class="dot"></span><span id="badgeText">MENUNGGU PILIHAN</span></div>
-      <div id="resultTitle" class="result-title">Pilih nama client</div>
+      <div id="resultTitle" class="result-title">Pilih nama pelanggan</div>
       <div id="resultNote" class="result-note">Status koneksi akun Anda akan tampil di sini.</div>
       <div class="meta">
         <span id="metaStatus">Status: <strong>-</strong></span>
@@ -374,7 +374,7 @@
     function populateDropdown(clients) {
       const currentVal = clientSelect.value;
       const names = Object.keys(clients || {}).sort((a, b) => a.localeCompare(b));
-      clientSelect.innerHTML = '<option value="">-- Pilih nama client --</option>';
+      clientSelect.innerHTML = '<option value="">-- Pilih nama pelanggan --</option>';
       for (const name of names) {
         const opt = document.createElement("option");
         opt.value = name;
@@ -392,7 +392,7 @@
         resultBox.className = "result-box";
         statusBadge.className = "badge";
         badgeText.textContent = "MENUNGGU PILIHAN";
-        resultTitle.textContent = "Pilih nama client";
+        resultTitle.textContent = "Pilih nama pelanggan";
         resultNote.textContent = "Status koneksi akun Anda akan tampil di sini.";
         metaStatus.innerHTML = "Status: <strong>-</strong>";
         metaUpdate.innerHTML = "Update: <strong>-</strong>";
@@ -406,8 +406,8 @@
         resultBox.className = "result-box offline";
         statusBadge.className = "badge offline";
         badgeText.textContent = "TIDAK DITEMUKAN";
-        resultTitle.textContent = `Client "${q}" tidak ditemukan`;
-        resultNote.textContent = "Pastikan penulisan nama client sesuai dengan akun Anda.";
+        resultTitle.textContent = `Pelanggan "${q}" tidak ditemukan`;
+        resultNote.textContent = "Pastikan penulisan nama pelanggan sesuai dengan akun Anda.";
         metaStatus.innerHTML = "Status: <strong>-</strong>";
         metaUpdate.innerHTML = "Update: <strong>-</strong>";
         return;
