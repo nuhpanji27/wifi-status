@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cek Status WiFi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    h1 { font-size: 20px; margin-bottom: 6px; color: #fff; }
+    .subtitle { font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
+    .global-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .global-box.online strong { color: #4ade80; }
+    .global-box.offline strong { color: #f87171; }
+    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
+    select, input {
+      width: 100%;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: #3b82f6; }
+    .result-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    .badge.online .dot { background: #22c55e; }
+    .badge.offline .dot { background: #ef4444; }
+    .result-title { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .result-note { font-size: 13px; color: #94a3b8; margin-bottom: 14px; }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64748b;
+      border-top: 1px solid #1e293b;
+      padding-top: 10px;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      font-size: 12px;
+      color: #64748b;
+    }
+    button {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { background: #475569; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Cek Status WiFi</h1>
+    <p class="subtitle">Pilih atau ketik nama akun client Anda untuk melihat status koneksi.</p>
+
+    <div id="globalBox" class="global-box">Memuat status jaringan pusat...</div>
+
+    <label for="clientSelect">Pilih Nama Client</label>
+    <select id="clientSelect">
+      <option value="">-- Pilih nama client --</option>
+    </select>
+
+    <input type="text" id="clientInput" placeholder="Atau ketik nama akun Anda..." autocomplete="off" />
+
+    <div class="result-box">
+      <div id="statusBadge" class="badge"><span class="dot"></span><span id="badgeText">MENUNGGU PILIHAN</span></div>
+      <div id="resultTitle" class="result-title">Pilih nama client</div>
+      <div id="resultNote" class="result-note">Status koneksi akun Anda akan tampil di sini.</div>
+      <div class="meta">
+        <span id="metaStatus">Status: -</span>
+        <span id="metaUpdate">Update: -</span>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Auto-refresh tiap 60 detik</span>
+      <button id="refreshBtn" type="button">Refresh</button>
+    </div>
+  </div>
+
+  <script>
+    const RAW_URL = "https://raw.githubusercontent.com/nuhpanji27/wifi-status/main/status.json";
+    let statusData = { global: null, clients: {} };
+
+    const globalBox = document.getElementById("globalBox");
+    const clientSelect = document.getElementById("clientSelect");
+    const clientInput = document.getElementById("clientInput");
+    const statusBadge = document.getElementById("statusBadge");
+    const badgeText = document.getElementById("badgeText");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultNote = document.getElementById("resultNote");
+    const metaStatus = document.getElementById("metaStatus");
+    const metaUpdate = document.getElementById("metaUpdate");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    function renderGlobal(g) {
+      if (!g) return;
+      const isOnline = (g.status || "").toLowerCase() === "online";
+      globalBox.className = "global-box " + (isOnline ? "online" : "offline");
+      globalBox.innerHTML = `Jaringan Pusat: <strong>${isOnline ? "NORMAL" : "GANGGUAN"}</strong> — ${g.title || ""}`;
+    }
+
+    function populateDropdown(clients) {
+      const currentVal = clientSelect.value;
+      const names = Object.keys(clients || {}).sort((a, b) => a.localeCompare(b));
+      clientSelect.innerHTML = '<option value="">-- Pilih nama client --</option>';
+      for (const name of names) {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        clientSelect.appendChild(opt);
+      }
+      if (currentVal && clients[currentVal]) {
+        clientSelect.value = currentVal;
+      }
+    }
+
+    function showClient(query) {
+      const q = (query || "").trim();
+      if (!q) {
+        statusBadge.className = "badge";
+        badgeText.textContent = "MENUNGGU PILIHAN";
+        resultTitle.textContent = "Pilih nama client";
+        resultNote.textContent = "Status koneksi akun Anda akan tampil di sini.";
+        metaStatus.textContent = "Status: -";
+        metaUpdate.textContent = "Update: -";
+        return;
+      }
+
+      const clients = statusData.clients || {};
+      const matchedKey = Object.keys(clients).find((k) => k.toLowerCase() === q.toLowerCase());
+
+      if (!matchedKey) {
+        statusBadge.className = "badge offline";
+        badgeText.textContent = "TIDAK DITEMUKAN";
+        resultTitle.textContent = `Client "${q}" tidak ditemukan`;
+        resultNote.textContent = "Pastikan penulisan nama client sesuai dengan akun Anda.";
+        metaStatus.textContent = "Status: -";
+        metaUpdate.textContent = "Update: -";
+        return;
+      }
+
+      const info = clients[matchedKey];
+      const isOnline = (info.status || "").toLowerCase() === "online";
+
+      statusBadge.className = "badge " + (isOnline ? "online" : "offline");
+      badgeText.textContent = isOnline ? "ONLINE / NORMAL" : "OFFLINE / TERPUTUS";
+      resultTitle.textContent = `${matchedKey} — ${info.label || (isOnline ? "Terhubung" : "Tidak Aktif")}`;
+      resultNote.textContent = info.note || "-";
+      metaStatus.textContent = `Status: ${info.status || "-"}`;
+      metaUpdate.textContent = `Update: ${info.updated_at || "-"}`;
+    }
+
+    async function loadStatus() {
+      try {
+        const res = await fetch(`${RAW_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        statusData = await res.json();
+        renderGlobal(statusData.global);
+        populateDropdown(statusData.clients);
+
+        const activeQuery = clientInput.value.trim() || clientSelect.value;
+        if (activeQuery) showClient(activeQuery);
+      } catch (err) {
+        globalBox.className = "global-box offline";
+        globalBox.innerHTML = `Gagal memuat data: <strong>${err.message}</strong>`;
+      }
+    }
+
+    clientSelect.addEventListener("change", () => {
+      clientInput.value = clientSelect.value;
+      showClient(clientSelect.value);
+    });
+
+    clientInput.addEventListener("input", () => {
+      const val = clientInput.value.trim();
+      const matchedKey = Object.keys(statusData.clients || {}).find(
+        (k) => k.toLowerCase() === val.toLowerCase()
+      );
+      clientSelect.value = matchedKey || "";
+      showClient(val);
+    });
+
+    refreshBtn.addEventListener("click", loadStatus);
+
+    loadStatus();
+    setInterval(loadStatus, 60000);
+  </script>
+</body>
+</html>
