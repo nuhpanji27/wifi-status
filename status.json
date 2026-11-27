@@ -3,62 +3,62 @@
     "status": "online",
     "title": "Jaringan Pusat Normal",
     "message": "Router dan jalur utama berjalan normal.",
-    "updated_at": "nov/28/2026 03:49:30"
+    "updated_at": "nov/28/2026 03:49:35"
   },
   "clients": {
     "Didi": {
       "status": "online",
       "label": "Terhubung",
       "note": "Koneksi PPPoE aktif dan normal.",
-      "updated_at": "nov/28/2026 03:49:30"
+      "updated_at": "nov/28/2026 03:49:35"
     },
     "Yudha": {
       "status": "online",
       "label": "Terhubung",
       "note": "Koneksi PPPoE aktif dan normal.",
-      "updated_at": "nov/28/2026 03:49:30"
+      "updated_at": "nov/28/2026 03:49:35"
     },
     "Raffa": {
       "status": "online",
       "label": "Terhubung",
       "note": "Koneksi PPPoE aktif dan normal.",
-      "updated_at": "nov/28/2026 03:49:30"
+      "updated_at": "nov/28/2026 03:49:35"
     },
     "AccessPoint": {
       "status": "online",
       "label": "Terhubung",
       "note": "Koneksi PPPoE aktif dan normal.",
-      "updated_at": "nov/28/2026 03:49:30"
+      "updated_at": "nov/28/2026 03:49:35"
     },
     "Achim": {
       "status": "online",
       "label": "Terhubung",
       "note": "Koneksi PPPoE aktif dan normal.",
-      "updated_at": "nov/28/2026 03:49:30"
+      "updated_at": "nov/28/2026 03:49:35"
     },
     "Ewink": {
       "status": "online",
       "label": "Terhubung",
       "note": "Koneksi PPPoE aktif dan normal.",
-      "updated_at": "nov/28/2026 03:49:30"
+      "updated_at": "nov/28/2026 03:49:35"
     },
     "Doni": {
       "status": "online",
       "label": "Terhubung",
       "note": "Koneksi PPPoE aktif dan normal.",
-      "updated_at": "nov/28/2026 03:49:30"
+      "updated_at": "nov/28/2026 03:49:35"
     },
     "Ade": {
       "status": "online",
       "label": "Terhubung",
       "note": "Koneksi PPPoE aktif dan normal.",
-      "updated_at": "nov/28/2026 03:49:30"
+      "updated_at": "nov/28/2026 03:49:35"
     },
     "Agus": {
       "status": "online",
       "label": "Terhubung",
       "note": "Koneksi PPPoE aktif dan normal.",
-      "updated_at": "nov/28/2026 03:49:30"
+      "updated_at": "nov/28/2026 03:49:35"
     }
   }
 }
