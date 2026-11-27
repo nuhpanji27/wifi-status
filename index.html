@@ -3,131 +3,348 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cek Status WiFi</title>
+  <title>Cek Status WiFi Panji Hotspot</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
     body {
-      background: #0f172a;
-      color: #e2e8f0;
       min-height: 100vh;
+      background-color: #060b18;
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 80%, rgba(56, 189, 248, 0.16), transparent 45%);
+      color: #e2e8f0;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 20px 16px;
     }
+
     .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 14px;
       width: 100%;
       max-width: 440px;
-      padding: 24px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 22px;
+      padding: 26px 24px 22px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
-    h1 { font-size: 20px; margin-bottom: 6px; color: #fff; }
-    .subtitle { font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
-    .global-box {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 10px 12px;
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .wifi-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.18);
+    }
+
+    .wifi-icon svg {
+      width: 26px;
+      height: 26px;
+      stroke: #34d399;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
       font-size: 13px;
-      margin-bottom: 16px;
+      color: #94a3b8;
     }
+
+    .global-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .global-box.online {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.32);
+    }
+
+    .global-box.offline {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.32);
+    }
+
+    .global-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #94a3b8;
+    }
+
+    .global-box.online .global-dot {
+      background: #22c55e;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulse-green 2s infinite;
+    }
+
+    .global-box.offline .global-dot {
+      background: #ef4444;
+    }
+
     .global-box.online strong { color: #4ade80; }
     .global-box.offline strong { color: #f87171; }
-    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
+
+    @keyframes pulse-green {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
     select, input {
       width: 100%;
+      background: rgba(2, 6, 23, 0.65);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus, input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    select option {
       background: #0f172a;
       color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-      margin-bottom: 10px;
-      outline: none;
     }
-    select:focus, input:focus { border-color: #3b82f6; }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      stroke: #64748b;
+      pointer-events: none;
+    }
+
+    .search-wrap input {
+      padding-left: 38px;
+    }
+
     .result-box {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 16px;
-      margin-top: 6px;
+      background: rgba(2, 6, 23, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 16px;
+      padding: 18px;
+      transition: border-color 0.25s, background 0.25s;
     }
+
+    .result-box.online {
+      border-color: rgba(34, 197, 94, 0.35);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(2, 6, 23, 0.68));
+    }
+
+    .result-box.offline {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.08), rgba(2, 6, 23, 0.68));
+    }
+
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 10px;
+      letter-spacing: 0.04em;
+      padding: 5px 11px;
       border-radius: 999px;
-      background: #1e293b;
-      margin-bottom: 10px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      margin-bottom: 12px;
       text-transform: uppercase;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+
+    .badge.online {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+    }
+
+    .badge.offline {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
     .badge.online .dot { background: #22c55e; }
     .badge.offline .dot { background: #ef4444; }
-    .result-title { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px; }
-    .result-note { font-size: 13px; color: #94a3b8; margin-bottom: 14px; }
+
+    .result-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 5px;
+    }
+
+    .result-note {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
     .meta {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
       color: #64748b;
-      border-top: 1px solid #1e293b;
-      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      padding-top: 12px;
     }
+
+    .meta span strong {
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
     .footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 16px;
+      margin-top: 18px;
       font-size: 12px;
       color: #64748b;
     }
+
     button {
-      background: #334155;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(51, 65, 85, 0.75);
       color: #f8fafc;
-      border: none;
-      border-radius: 6px;
-      padding: 7px 14px;
-      font-size: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
     }
-    button:hover { background: #475569; }
+
+    button:hover { background: rgba(71, 85, 105, 0.9); }
+    button:active { transform: scale(0.97); }
+    button svg { width: 14px; height: 14px; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>Cek Status WiFi</h1>
-    <p class="subtitle">Pilih atau ketik nama akun client Anda untuk melihat status koneksi.</p>
+    <div class="header">
+      <div class="wifi-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+          <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+          <circle cx="12" cy="20" r="1" fill="#34d399" stroke="none" />
+        </svg>
+      </div>
+      <h1>Panji Hotspot</h1>
+      <p class="subtitle">Cek status koneksi WiFi Anda secara real-time</p>
+    </div>
 
-    <div id="globalBox" class="global-box">Memuat status jaringan pusat...</div>
+    <div id="globalBox" class="global-box">
+      <span class="global-dot"></span>
+      <span>Memuat status jaringan pusat...</span>
+    </div>
 
-    <label for="clientSelect">Pilih Nama Client</label>
-    <select id="clientSelect">
-      <option value="">-- Pilih nama client --</option>
-    </select>
+    <div class="field-group">
+      <label for="clientSelect">Pilih Nama Client</label>
+      <select id="clientSelect">
+        <option value="">-- Pilih nama client --</option>
+      </select>
+    </div>
 
-    <input type="text" id="clientInput" placeholder="Atau ketik nama akun Anda..." autocomplete="off" />
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input type="text" id="clientInput" placeholder="Atau ketik nama akun Anda..." autocomplete="off" />
+    </div>
 
-    <div class="result-box">
+    <div id="resultBox" class="result-box">
       <div id="statusBadge" class="badge"><span class="dot"></span><span id="badgeText">MENUNGGU PILIHAN</span></div>
       <div id="resultTitle" class="result-title">Pilih nama client</div>
       <div id="resultNote" class="result-note">Status koneksi akun Anda akan tampil di sini.</div>
       <div class="meta">
-        <span id="metaStatus">Status: -</span>
-        <span id="metaUpdate">Update: -</span>
+        <span id="metaStatus">Status: <strong>-</strong></span>
+        <span id="metaUpdate">Update: <strong>-</strong></span>
       </div>
     </div>
 
     <div class="footer">
       <span>Auto-refresh tiap 60 detik</span>
-      <button id="refreshBtn" type="button">Refresh</button>
+      <button id="refreshBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10" />
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
+        Refresh
+      </button>
     </div>
   </div>
 
@@ -138,6 +355,7 @@
     const globalBox = document.getElementById("globalBox");
     const clientSelect = document.getElementById("clientSelect");
     const clientInput = document.getElementById("clientInput");
+    const resultBox = document.getElementById("resultBox");
     const statusBadge = document.getElementById("statusBadge");
     const badgeText = document.getElementById("badgeText");
     const resultTitle = document.getElementById("resultTitle");
@@ -150,7 +368,7 @@
       if (!g) return;
       const isOnline = (g.status || "").toLowerCase() === "online";
       globalBox.className = "global-box " + (isOnline ? "online" : "offline");
-      globalBox.innerHTML = `Jaringan Pusat: <strong>${isOnline ? "NORMAL" : "GANGGUAN"}</strong> — ${g.title || ""}`;
+      globalBox.innerHTML = `<span class="global-dot"></span><span>Jaringan Pusat: <strong>${isOnline ? "NORMAL" : "GANGGUAN"}</strong> — ${g.title || ""}</span>`;
     }
 
     function populateDropdown(clients) {
@@ -171,12 +389,13 @@
     function showClient(query) {
       const q = (query || "").trim();
       if (!q) {
+        resultBox.className = "result-box";
         statusBadge.className = "badge";
         badgeText.textContent = "MENUNGGU PILIHAN";
         resultTitle.textContent = "Pilih nama client";
         resultNote.textContent = "Status koneksi akun Anda akan tampil di sini.";
-        metaStatus.textContent = "Status: -";
-        metaUpdate.textContent = "Update: -";
+        metaStatus.innerHTML = "Status: <strong>-</strong>";
+        metaUpdate.innerHTML = "Update: <strong>-</strong>";
         return;
       }
 
@@ -184,24 +403,26 @@
       const matchedKey = Object.keys(clients).find((k) => k.toLowerCase() === q.toLowerCase());
 
       if (!matchedKey) {
+        resultBox.className = "result-box offline";
         statusBadge.className = "badge offline";
         badgeText.textContent = "TIDAK DITEMUKAN";
         resultTitle.textContent = `Client "${q}" tidak ditemukan`;
         resultNote.textContent = "Pastikan penulisan nama client sesuai dengan akun Anda.";
-        metaStatus.textContent = "Status: -";
-        metaUpdate.textContent = "Update: -";
+        metaStatus.innerHTML = "Status: <strong>-</strong>";
+        metaUpdate.innerHTML = "Update: <strong>-</strong>";
         return;
       }
 
       const info = clients[matchedKey];
       const isOnline = (info.status || "").toLowerCase() === "online";
 
+      resultBox.className = "result-box " + (isOnline ? "online" : "offline");
       statusBadge.className = "badge " + (isOnline ? "online" : "offline");
       badgeText.textContent = isOnline ? "ONLINE / NORMAL" : "OFFLINE / TERPUTUS";
       resultTitle.textContent = `${matchedKey} — ${info.label || (isOnline ? "Terhubung" : "Tidak Aktif")}`;
       resultNote.textContent = info.note || "-";
-      metaStatus.textContent = `Status: ${info.status || "-"}`;
-      metaUpdate.textContent = `Update: ${info.updated_at || "-"}`;
+      metaStatus.innerHTML = `Status: <strong>${info.status || "-"}</strong>`;
+      metaUpdate.innerHTML = `Update: <strong>${info.updated_at || "-"}</strong>`;
     }
 
     async function loadStatus() {
@@ -216,7 +437,7 @@
         if (activeQuery) showClient(activeQuery);
       } catch (err) {
         globalBox.className = "global-box offline";
-        globalBox.innerHTML = `Gagal memuat data: <strong>${err.message}</strong>`;
+        globalBox.innerHTML = `<span class="global-dot"></span><span>Gagal memuat data: <strong>${err.message}</strong></span>`;
       }
     }
 
