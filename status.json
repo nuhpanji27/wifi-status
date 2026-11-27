@@ -1,0 +1,9 @@
+{
+  "global": {
+    "status": "online",
+    "title": "Jaringan Pusat Normal",
+    "message": "Jalur ISP utama dan router berjalan normal.",
+    "updated_at": "2026-11-28 02:18 WIB"
+  },
+  "clients": {}
+}
