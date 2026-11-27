@@ -250,7 +250,8 @@
       if (manual && btn) btn.textContent = "Memuat...";
 
       try {
-        const res = await fetch(`./status.json?t=${Date.now()}`, { cache: "no-store" });
+        //const res = await fetch(`./status.json?t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch('https://raw.githubusercontent.com/nuhpanji27/wifi-status/main/status.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) throw new Error("Gagal memuat status.json");
         statusData = await res.json();
         renderGlobal();
