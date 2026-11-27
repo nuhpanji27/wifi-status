@@ -368,7 +368,7 @@
       if (!g) return;
       const isOnline = (g.status || "").toLowerCase() === "online";
       globalBox.className = "global-box " + (isOnline ? "online" : "offline");
-      globalBox.innerHTML = `<span class="global-dot"></span><span>Jaringan Pusat: <strong>${isOnline ? "NORMAL" : "GANGGUAN"}</strong> — ${g.title || ""}</span>`;
+      globalBox.innerHTML = `<span class="global-dot"></span><span>Jaringan Pusat: <strong>${isOnline ? "NORMAL" : "GANGGUAN"}</strong></span>`;
     }
 
     function populateDropdown(clients) {
@@ -415,12 +415,14 @@
 
       const info = clients[matchedKey];
       const isOnline = (info.status || "").toLowerCase() === "online";
+      const labelText = (info.label || (isOnline ? "Terhubung" : "Tidak Aktif")).replace(/PPPoE/gi, "INTERNET");
+      const noteText = (info.note || "-").replace(/PPPoE/gi, "INTERNET");
 
       resultBox.className = "result-box " + (isOnline ? "online" : "offline");
       statusBadge.className = "badge " + (isOnline ? "online" : "offline");
       badgeText.textContent = isOnline ? "ONLINE / NORMAL" : "OFFLINE / TERPUTUS";
-      resultTitle.textContent = `${matchedKey} — ${info.label || (isOnline ? "Terhubung" : "Tidak Aktif")}`;
-      resultNote.textContent = info.note || "-";
+      resultTitle.textContent = `${matchedKey} — ${labelText}`;
+      resultNote.textContent = noteText;
       metaStatus.innerHTML = `Status: <strong>${info.status || "-"}</strong>`;
       metaUpdate.innerHTML = `Update: <strong>${info.updated_at || "-"}</strong>`;
     }
