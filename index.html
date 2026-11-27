@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cek Status WiFi Pelanggan</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --input: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --down: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .subtitle { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    .global-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      margin-bottom: 18px;
+      color: var(--muted);
+    }
+    .global-banner strong { color: var(--text); }
+    .controls {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    label { font-size: 13px; color: var(--muted); }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .result-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.55);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.08);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+    .online .dot { background: var(--ok); }
+    .degraded .dot { background: var(--warn); }
+    .offline .dot { background: var(--down); }
+    .client-name { margin: 12px 0 6px; font-size: 20px; font-weight: 700; }
+    .client-note { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .meta {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .footer {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    button {
+      background: #334155;
+      color: var(--text);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    button:hover { background: #475569; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Cek Status WiFi</h1>
+    <p class="subtitle">Pilih atau ketik nama akun client Anda untuk melihat status koneksi.</p>
+
+    <div class="global-banner" id="globalBanner">
+      Jaringan Pusat: <strong id="globalText">Memuat...</strong>
+    </div>
+
+    <div class="controls">
+      <div>
+        <label for="clientSelect">Pilih Nama Client</label>
+        <select id="clientSelect" onchange="onSelectChange()">
+          <option value="">-- Memuat daftar client --</option>
+        </select>
+      </div>
+      <div>
+        <label for="clientSearch">Atau Ketik Nama Client</label>
+        <input id="clientSearch" type="text" placeholder="Ketik nama akun Anda" oninput="onSearchInput()" />
+      </div>
+    </div>
+
+    <section class="result-box" id="resultBox">
+      <div class="badge offline" id="badge">
+        <span class="dot"></span>
+        <span id="badgeText">MENUNGGU PILIHAN</span>
+      </div>
+      <div class="client-name" id="clientTitle">Pilih nama client</div>
+      <p class="client-note" id="clientNote">Status koneksi akun Anda akan tampil di sini.</p>
+      <div class="meta">
+        <span>Status: <strong id="clientStatusLabel">-</strong></span>
+        <span>Update: <strong id="clientUpdatedAt">-</strong></span>
+      </div>
+    </section>
+
+    <div class="footer">
+      <span>Auto-refresh tiap 60 detik</span>
+      <button type="button" onclick="loadData(true)">Refresh</button>
+    </div>
+  </main>
+
+  <script>
+    let statusData = { global: {}, clients: {} };
+    let activeClientKey = "";
+
+    function normalizeState(s) {
+      return ["online", "degraded", "offline"].includes(s) ? s : "offline";
+    }
+
+    function renderGlobal() {
+      const g = statusData.global || {};
+      const gState = normalizeState(g.status);
+      const label = gState === "online" ? "NORMAL" : gState === "degraded" ? "GANGGUAN SEBAGIAN" : "GANGGUAN / DOWN";
+      document.getElementById("globalText").textContent = `${label} — ${g.title || ""}`;
+    }
+
+    function populateDropdown() {
+      const select = document.getElementById("clientSelect");
+      const keys = Object.keys(statusData.clients || {}).sort((a, b) => a.localeCompare(b));
+      const prev = activeClientKey || select.value;
+
+      select.innerHTML = `<option value="">-- Pilih nama client --</option>`;
+      for (const key of keys) {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = key;
+        select.appendChild(opt);
+      }
+
+      if (prev && keys.includes(prev)) {
+        select.value = prev;
+      }
+    }
+
+    function renderClient(key) {
+      activeClientKey = key || "";
+      const badge = document.getElementById("badge");
+      const badgeText = document.getElementById("badgeText");
+      const titleEl = document.getElementById("clientTitle");
+      const noteEl = document.getElementById("clientNote");
+      const statusLabelEl = document.getElementById("clientStatusLabel");
+      const updatedEl = document.getElementById("clientUpdatedAt");
+
+      if (!key || !statusData.clients || !statusData.clients[key]) {
+        badge.className = "badge offline";
+        badgeText.textContent = key ? "TIDAK DITEMUKAN" : "BELUM DIPILIH";
+        titleEl.textContent = key ? `Client "${key}" tidak ditemukan` : "Pilih nama client";
+        noteEl.textContent = key
+          ? "Pastikan penulisan nama client sesuai dengan akun Anda."
+          : "Pilih dari daftar atau ketik nama client Anda.";
+        statusLabelEl.textContent = "-";
+        updatedEl.textContent = "-";
+        return;
+      }
+
+      const c = statusData.clients[key];
+      const gState = normalizeState((statusData.global || {}).status);
+      const cState = normalizeState(c.status);
+
+      const effectiveState = gState === "offline" ? "offline" : cState;
+      badge.className = `badge ${effectiveState}`;
+      badgeText.textContent =
+        effectiveState === "online" ? "ONLINE / NORMAL" :
+        effectiveState === "degraded" ? "GANGGUAN" : "OFFLINE / TERPUTUS";
+
+      titleEl.textContent = key;
+      noteEl.textContent = gState === "offline"
+        ? (statusData.global.message || "Jaringan pusat sedang mengalami gangguan.")
+        : (c.note || "Tidak ada catatan tambahan.");
+      statusLabelEl.textContent = c.label || effectiveState.toUpperCase();
+      updatedEl.textContent = c.updated_at || (statusData.global && statusData.global.updated_at) || "-";
+    }
+
+    function onSelectChange() {
+      const val = document.getElementById("clientSelect").value;
+      document.getElementById("clientSearch").value = val;
+      renderClient(val);
+    }
+
+    function onSearchInput() {
+      const query = document.getElementById("clientSearch").value.trim().toLowerCase();
+      const keys = Object.keys(statusData.clients || {});
+      const exact = keys.find(k => k.toLowerCase() === query);
+      const partial = keys.find(k => k.toLowerCase().includes(query));
+      const matched = exact || (query ? partial : "");
+
+      document.getElementById("clientSelect").value = matched || "";
+      renderClient(matched || query);
+    }
+
+    async function loadData(manual = false) {
+      const btn = document.querySelector("button");
+      if (manual && btn) btn.textContent = "Memuat...";
+
+      try {
+        const res = await fetch(`./status.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Gagal memuat status.json");
+        statusData = await res.json();
+        renderGlobal();
+        populateDropdown();
+        if (activeClientKey) {
+          renderClient(activeClientKey);
+        }
+      } catch (e) {
+        document.getElementById("globalText").textContent = "Gagal memuat data status";
+      } finally {
+        if (manual && btn) btn.textContent = "Refresh";
+      }
+    }
+
+    loadData();
+    setInterval(() => loadData(false), 60000);
+  </script>
+</body>
+</html>
