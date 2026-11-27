@@ -3,7 +3,17 @@
     "status": "online",
     "title": "Jaringan Pusat Normal",
     "message": "Router dan jalur utama berjalan normal.",
-    "updated_at": "2026-11-27T20:24:06.063Z"
+    "updated_at": "2026-11-27T20:24:11.360Z"
   },
-  "clients": {}
+  "clients": {
+    "Didi": "online",
+    "Yudha": "online",
+    "Raffa": "online",
+    "AccessPoint": "online",
+    "Achim": "online",
+    "Ewink": "online",
+    "Doni": "online",
+    "Ade": "online",
+    "Agus": "online"
+  }
 }
