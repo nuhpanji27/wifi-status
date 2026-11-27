@@ -2,8 +2,18 @@
   "global": {
     "status": "online",
     "title": "Jaringan Pusat Normal",
-    "message": "Jalur ISP utama dan router berjalan normal.",
-    "updated_at": "2026-11-28 02:18 WIB"
+    "message": "Router dan jalur utama berjalan normal.",
+    "updated_at": "2026-11-27T20:21:16.394Z"
   },
-  "clients": {}
+  "clients": {
+    "Didi": "online",
+    "Yudha": "online",
+    "Raffa": "online",
+    "AccessPoint": "online",
+    "Achim": "online",
+    "Ewink": "online",
+    "Doni": "online",
+    "Ade": "online",
+    "Agus": "online"
+  }
 }
