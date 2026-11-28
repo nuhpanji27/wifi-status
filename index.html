@@ -110,12 +110,38 @@
       100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     }
 
+    .field-group {
+      margin-bottom: 12px;
+    }
+
     label {
       display: block;
       font-size: 12px;
       font-weight: 500;
       color: #94a3b8;
       margin-bottom: 6px;
+    }
+
+    select, input {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.65);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus, input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    select option {
+      background: #0f172a;
+      color: #f8fafc;
     }
 
     .search-form {
@@ -140,21 +166,8 @@
       pointer-events: none;
     }
 
-    input {
-      width: 100%;
-      background: rgba(2, 6, 23, 0.65);
-      color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 12px;
-      padding: 11px 14px 11px 38px;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    input:focus {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    .search-wrap input {
+      padding-left: 38px;
     }
 
     .btn-check {
@@ -318,22 +331,28 @@
       <span>Memuat status jaringan pusat...</span>
     </div>
 
-    <label for="clientInput">Nama Pelanggan / Akun WiFi</label>
+    <div class="field-group">
+      <label for="clientSelect">Pilih Nama Pelanggan</label>
+      <select id="clientSelect">
+        <option value="">-- Pilih nama pelanggan --</option>
+      </select>
+    </div>
+
     <form id="searchForm" class="search-form">
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8" />
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
         </svg>
-        <input type="text" id="clientInput" placeholder="Ketik nama akun Anda..." autocomplete="off" />
+        <input type="text" id="clientInput" placeholder="Atau ketik nama akun Anda..." autocomplete="off" />
       </div>
       <button type="submit" class="btn-check">Cek</button>
     </form>
 
     <div id="resultBox" class="result-box">
-      <div id="statusBadge" class="badge"><span class="dot"></span><span id="badgeText">SIAP CEK</span></div>
-      <div id="resultTitle" class="result-title">Masukkan nama pelanggan</div>
-      <div id="resultNote" class="result-note">Ketik nama akun Anda lalu klik tombol Cek.</div>
+      <div id="statusBadge" class="badge"><span class="dot"></span><span id="badgeText">MENUNGGU PILIHAN</span></div>
+      <div id="resultTitle" class="result-title">Pilih nama pelanggan</div>
+      <div id="resultNote" class="result-note">Status koneksi akun Anda akan tampil di sini.</div>
       <div class="meta">
         <span id="metaStatus">Status: <strong>-</strong></span>
         <span id="metaUpdate">Update: <strong>-</strong></span>
@@ -374,10 +393,12 @@
     const API_URL = "https://mikrotik-wifi-status-sync.nuhpanjialyansyah.workers.dev/api/check";
     const APP_SECRET = "PanjiHotspot-Rahasia-2026!"; // Harus sama persis dengan di Worker
     let deferredPrompt = null;
+    let cachedNames = [];
 
     const staleWarning = document.getElementById("staleWarning");
     const lastUpdatedText = document.getElementById("lastUpdatedText");
     const globalBox = document.getElementById("globalBox");
+    const clientSelect = document.getElementById("clientSelect");
     const searchForm = document.getElementById("searchForm");
     const clientInput = document.getElementById("clientInput");
     const resultBox = document.getElementById("resultBox");
@@ -481,8 +502,37 @@
       globalBox.innerHTML = `<span class="global-dot"></span><span>Jaringan Pusat: <strong>${isOnline ? "NORMAL" : "GANGGUAN"}</strong></span>`;
     }
 
+    function populateDropdown(names, selectedName) {
+      if (!Array.isArray(names)) return;
+      cachedNames = names;
+      const target = (selectedName || clientInput.value || clientSelect.value || "").trim().toLowerCase();
+      clientSelect.innerHTML = '<option value="">-- Pilih nama pelanggan --</option>';
+      let matchedVal = "";
+      for (const name of names) {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        clientSelect.appendChild(opt);
+        if (name.toLowerCase() === target) matchedVal = name;
+      }
+      clientSelect.value = matchedVal;
+    }
+
+    function resetResultBox() {
+      resultBox.className = "result-box";
+      statusBadge.className = "badge";
+      badgeText.textContent = "MENUNGGU PILIHAN";
+      resultTitle.textContent = "Pilih nama pelanggan";
+      resultNote.textContent = "Status koneksi akun Anda akan tampil di sini.";
+      metaStatus.innerHTML = "Status: <strong>-</strong>";
+      metaUpdate.innerHTML = "Update: <strong>-</strong>";
+    }
+
     function renderClientResult(query, data) {
-      if (!query) return;
+      if (!query) {
+        resetResultBox();
+        return;
+      }
       if (!data.found || !data.client) {
         resultBox.className = "result-box offline";
         statusBadge.className = "badge offline";
@@ -527,6 +577,7 @@
 
         renderGlobal(data.global);
         updateSyncStatus(data.updated_at);
+        if (data.names) populateDropdown(data.names, q);
         if (q) renderClientResult(q, data);
       } catch (err) {
         globalBox.className = "global-box offline";
@@ -534,16 +585,33 @@
       }
     }
 
+    clientSelect.addEventListener("change", () => {
+      const val = clientSelect.value;
+      clientInput.value = val;
+      if (val) {
+        localStorage.setItem("panji_wifi_client", val);
+        fetchEncryptedStatus(val);
+      } else {
+        localStorage.removeItem("panji_wifi_client");
+        resetResultBox();
+      }
+    });
+
     searchForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const q = clientInput.value.trim();
-      if (!q) return;
+      if (!q) {
+        resetResultBox();
+        return;
+      }
+      const matched = cachedNames.find((n) => n.toLowerCase() === q.toLowerCase());
+      clientSelect.value = matched || "";
       localStorage.setItem("panji_wifi_client", q);
       fetchEncryptedStatus(q);
     });
 
     refreshBtn.addEventListener("click", () => {
-      fetchEncryptedStatus(clientInput.value.trim());
+      fetchEncryptedStatus(clientInput.value.trim() || clientSelect.value);
     });
 
     // Cek parameter ?u=Nama atau nama tersimpan di localStorage
@@ -555,7 +623,7 @@
     }
 
     fetchEncryptedStatus(savedName);
-    setInterval(() => fetchEncryptedStatus(clientInput.value.trim()), 60000);
+    setInterval(() => fetchEncryptedStatus(clientInput.value.trim() || clientSelect.value), 60000);
   </script>
 </body>
 </html>
