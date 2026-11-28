@@ -70,11 +70,7 @@
       box-shadow: 0 0 24px rgba(16, 185, 129, 0.18);
     }
 
-    .wifi-icon svg {
-      width: 26px;
-      height: 26px;
-      stroke: #34d399;
-    }
+    .wifi-icon svg { width: 26px; height: 26px; stroke: #34d399; }
 
     h1 {
       font-size: 22px;
@@ -84,10 +80,7 @@
       margin-bottom: 4px;
     }
 
-    .subtitle {
-      font-size: 13px;
-      color: #94a3b8;
-    }
+    .subtitle { font-size: 13px; color: #94a3b8; }
 
     .global-box {
       display: flex;
@@ -103,34 +96,11 @@
       line-height: 1.4;
     }
 
-    .global-box.online {
-      background: rgba(16, 185, 129, 0.08);
-      border-color: rgba(16, 185, 129, 0.32);
-    }
-
-    .global-box.offline {
-      background: rgba(239, 68, 68, 0.08);
-      border-color: rgba(239, 68, 68, 0.32);
-    }
-
-    .global-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      background: #94a3b8;
-    }
-
-    .global-box.online .global-dot {
-      background: #22c55e;
-      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
-      animation: pulse-green 2s infinite;
-    }
-
-    .global-box.offline .global-dot {
-      background: #ef4444;
-    }
-
+    .global-box.online { background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.32); }
+    .global-box.offline { background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.32); }
+    .global-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: #94a3b8; }
+    .global-box.online .global-dot { background: #22c55e; animation: pulse-green 2s infinite; }
+    .global-box.offline .global-dot { background: #ef4444; }
     .global-box.online strong { color: #4ade80; }
     .global-box.offline strong { color: #f87171; }
 
@@ -138,10 +108,6 @@
       0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
       70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
       100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
-    }
-
-    .field-group {
-      margin-bottom: 12px;
     }
 
     label {
@@ -152,31 +118,15 @@
       margin-bottom: 6px;
     }
 
-    select, input {
-      width: 100%;
-      background: rgba(2, 6, 23, 0.65);
-      color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    select:focus, input:focus {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
-    }
-
-    select option {
-      background: #0f172a;
-      color: #f8fafc;
+    .search-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
     }
 
     .search-wrap {
       position: relative;
-      margin-bottom: 16px;
+      flex: 1;
     }
 
     .search-wrap svg {
@@ -190,9 +140,36 @@
       pointer-events: none;
     }
 
-    .search-wrap input {
-      padding-left: 38px;
+    input {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.65);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 11px 14px 11px 38px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
+
+    input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .btn-check {
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      color: #020617;
+      border: none;
+      border-radius: 12px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-check:hover { opacity: 0.92; }
 
     .result-box {
       background: rgba(2, 6, 23, 0.6);
@@ -227,39 +204,14 @@
       text-transform: uppercase;
     }
 
-    .badge.online {
-      background: rgba(34, 197, 94, 0.16);
-      color: #4ade80;
-    }
-
-    .badge.offline {
-      background: rgba(239, 68, 68, 0.16);
-      color: #f87171;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #94a3b8;
-    }
-
+    .badge.online { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .badge.offline { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
     .badge.online .dot { background: #22c55e; }
     .badge.offline .dot { background: #ef4444; }
 
-    .result-title {
-      font-size: 17px;
-      font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 5px;
-    }
-
-    .result-note {
-      font-size: 13px;
-      color: #94a3b8;
-      line-height: 1.45;
-      margin-bottom: 16px;
-    }
+    .result-title { font-size: 17px; font-weight: 700; color: #ffffff; margin-bottom: 5px; }
+    .result-note { font-size: 13px; color: #94a3b8; line-height: 1.45; margin-bottom: 16px; }
 
     .meta {
       display: flex;
@@ -272,10 +224,7 @@
       padding-top: 12px;
     }
 
-    .meta span strong {
-      color: #cbd5e1;
-      font-weight: 600;
-    }
+    .meta span strong { color: #cbd5e1; font-weight: 600; }
 
     .footer {
       display: flex;
@@ -318,10 +267,6 @@
       color: #e0f2fe;
     }
 
-    .btn-install:hover {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(56, 189, 248, 0.3));
-    }
-
     .troubleshoot {
       margin-top: 16px;
       background: rgba(255, 255, 255, 0.03);
@@ -342,22 +287,9 @@
     }
 
     .troubleshoot summary::-webkit-details-marker { display: none; }
-
-    .troubleshoot summary::after {
-      content: "▾";
-      font-size: 14px;
-      color: #94a3b8;
-    }
-
+    .troubleshoot summary::after { content: "▾"; font-size: 14px; color: #94a3b8; }
     .troubleshoot[open] summary::after { content: "▴"; }
-
-    .troubleshoot ol {
-      margin: 10px 0 4px 18px;
-      padding: 0;
-      color: #94a3b8;
-      line-height: 1.6;
-    }
-
+    .troubleshoot ol { margin: 10px 0 4px 18px; padding: 0; color: #94a3b8; line-height: 1.6; }
     .troubleshoot li { margin-bottom: 6px; }
     .troubleshoot li strong { color: #e2e8f0; }
   </style>
@@ -386,25 +318,22 @@
       <span>Memuat status jaringan pusat...</span>
     </div>
 
-    <div class="field-group">
-      <label for="clientSelect">Pilih Nama Pelanggan</label>
-      <select id="clientSelect">
-        <option value="">-- Pilih nama pelanggan --</option>
-      </select>
-    </div>
-
-    <div class="search-wrap">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-      </svg>
-      <input type="text" id="clientInput" placeholder="Atau ketik nama akun Anda..." autocomplete="off" />
-    </div>
+    <label for="clientInput">Nama Pelanggan / Akun WiFi</label>
+    <form id="searchForm" class="search-form">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input type="text" id="clientInput" placeholder="Ketik nama akun Anda..." autocomplete="off" />
+      </div>
+      <button type="submit" class="btn-check">Cek</button>
+    </form>
 
     <div id="resultBox" class="result-box">
-      <div id="statusBadge" class="badge"><span class="dot"></span><span id="badgeText">MENUNGGU PILIHAN</span></div>
-      <div id="resultTitle" class="result-title">Pilih nama pelanggan</div>
-      <div id="resultNote" class="result-note">Status koneksi akun Anda akan tampil di sini.</div>
+      <div id="statusBadge" class="badge"><span class="dot"></span><span id="badgeText">SIAP CEK</span></div>
+      <div id="resultTitle" class="result-title">Masukkan nama pelanggan</div>
+      <div id="resultNote" class="result-note">Ketik nama akun Anda lalu klik tombol Cek.</div>
       <div class="meta">
         <span id="metaStatus">Status: <strong>-</strong></span>
         <span id="metaUpdate">Update: <strong>-</strong></span>
@@ -442,14 +371,14 @@
   </div>
 
   <script>
-    const RAW_URL = "https://mikrotik-wifi-status-sync.nuhpanjialyansyah.workers.dev";
-    let statusData = { global: null, clients: {} };
+    const API_URL = "https://mikrotik-wifi-status-sync.nuhpanjialyansyah.workers.dev/api/check";
+    const APP_SECRET = "PanjiHotspot-Rahasia-2026!"; // Harus sama persis dengan di Worker
     let deferredPrompt = null;
 
     const staleWarning = document.getElementById("staleWarning");
     const lastUpdatedText = document.getElementById("lastUpdatedText");
     const globalBox = document.getElementById("globalBox");
-    const clientSelect = document.getElementById("clientSelect");
+    const searchForm = document.getElementById("searchForm");
     const clientInput = document.getElementById("clientInput");
     const resultBox = document.getElementById("resultBox");
     const statusBadge = document.getElementById("statusBadge");
@@ -461,88 +390,87 @@
     const refreshBtn = document.getElementById("refreshBtn");
     const installBtn = document.getElementById("installBtn");
 
-    // Registrasi Service Worker untuk PWA
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
+    // --- Enkripsi & Dekripsi AES-GCM ---
+    async function getAesKey(secret) {
+      const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
+      return crypto.subtle.importKey("raw", hash, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
     }
 
-    // Tangkap event Install PWA
+    async function encryptPayload(obj) {
+      const key = await getAesKey(APP_SECRET);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const data = new TextEncoder().encode(JSON.stringify(obj));
+      const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, data));
+      const combined = new Uint8Array(iv.length + cipher.length);
+      combined.set(iv, 0);
+      combined.set(cipher, iv.length);
+      let bin = "";
+      for (let i = 0; i < combined.length; i++) bin += String.fromCharCode(combined[i]);
+      return { d: btoa(bin) };
+    }
+
+    async function decryptPayload(b64) {
+      const key = await getAesKey(APP_SECRET);
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const iv = bytes.slice(0, 12);
+      const cipher = bytes.slice(12);
+      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher);
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    // --- PWA ---
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
       installBtn.style.display = "inline-flex";
     });
-
     installBtn.addEventListener("click", async () => {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === "accepted") {
-        installBtn.style.display = "none";
-      }
+      if (outcome === "accepted") installBtn.style.display = "none";
       deferredPrompt = null;
     });
-
     window.addEventListener("appinstalled", () => {
       installBtn.style.display = "none";
       deferredPrompt = null;
     });
 
-    // Parser khusus format tanggal MikroTik (contoh: "nov/28/2026 13:53:40")
+    // --- Parser Tanggal MikroTik ---
     function parseMikrotikDate(str) {
       if (!str) return null;
       const s = String(str).trim();
-
       const m = s.match(/^([a-z]{3})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})$/i);
       if (m) {
-        const months = {
-          jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
-          jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
-        };
-        const monthIdx = months[m[1].toLowerCase()];
-        if (monthIdx !== undefined) {
-          return new Date(Number(m[3]), monthIdx, Number(m[2]), Number(m[4]), Number(m[5]), Number(m[6]));
-        }
+        const months = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+        const idx = months[m[1].toLowerCase()];
+        if (idx !== undefined) return new Date(Number(m[3]), idx, Number(m[2]), Number(m[4]), Number(m[5]), Number(m[6]));
       }
-
-      const normalized = s.includes("T") ? s : s.replace(" ", "T");
-      const fallback = new Date(normalized);
+      const fallback = new Date(s.includes("T") ? s : s.replace(" ", "T"));
       return isNaN(fallback.getTime()) ? null : fallback;
     }
 
-    function updateSyncStatus(data) {
-      let updatedAtStr = data.updated_at || (data.global && data.global.updated_at);
-      if (!updatedAtStr && data.clients) {
-        const firstKey = Object.keys(data.clients)[0];
-        if (firstKey) updatedAtStr = data.clients[firstKey].updated_at;
-      }
-
+    function updateSyncStatus(updatedAtStr) {
       if (!updatedAtStr) {
         lastUpdatedText.textContent = "Auto-refresh tiap 60 detik";
         staleWarning.style.display = "none";
         return;
       }
-
-      const updatedDate = parseMikrotikDate(updatedAtStr);
-      if (!updatedDate) {
+      const d = parseMikrotikDate(updatedAtStr);
+      if (!d) {
         lastUpdatedText.textContent = `Update: ${updatedAtStr}`;
         staleWarning.style.display = "none";
         return;
       }
-
-      const diffMin = Math.floor((Date.now() - updatedDate.getTime()) / 60000);
-
-      if (diffMin < 1) {
-        lastUpdatedText.textContent = "Diperbarui baru saja";
-      } else if (diffMin < 60) {
-        lastUpdatedText.textContent = `Diperbarui ${diffMin} menit lalu`;
-      } else {
-        const diffHour = Math.floor(diffMin / 60);
-        lastUpdatedText.textContent = `Diperbarui ${diffHour} jam lalu`;
-      }
-
+      const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
+      if (diffMin < 1) lastUpdatedText.textContent = "Diperbarui baru saja";
+      else if (diffMin < 60) lastUpdatedText.textContent = `Diperbarui ${diffMin} menit lalu`;
+      else lastUpdatedText.textContent = `Diperbarui ${Math.floor(diffMin / 60)} jam lalu`;
       staleWarning.style.display = diffMin >= 20 ? "block" : "none";
     }
 
@@ -553,49 +481,20 @@
       globalBox.innerHTML = `<span class="global-dot"></span><span>Jaringan Pusat: <strong>${isOnline ? "NORMAL" : "GANGGUAN"}</strong></span>`;
     }
 
-    function populateDropdown(clients) {
-      const currentVal = clientSelect.value;
-      const names = Object.keys(clients || {}).sort((a, b) => a.localeCompare(b));
-      clientSelect.innerHTML = '<option value="">-- Pilih nama pelanggan --</option>';
-      for (const name of names) {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        clientSelect.appendChild(opt);
-      }
-      if (currentVal && clients[currentVal]) {
-        clientSelect.value = currentVal;
-      }
-    }
-
-    function showClient(query) {
-      const q = (query || "").trim();
-      if (!q) {
-        resultBox.className = "result-box";
-        statusBadge.className = "badge";
-        badgeText.textContent = "MENUNGGU PILIHAN";
-        resultTitle.textContent = "Pilih nama pelanggan";
-        resultNote.textContent = "Status koneksi akun Anda akan tampil di sini.";
-        metaStatus.innerHTML = "Status: <strong>-</strong>";
-        metaUpdate.innerHTML = "Update: <strong>-</strong>";
-        return;
-      }
-
-      const clients = statusData.clients || {};
-      const matchedKey = Object.keys(clients).find((k) => k.toLowerCase() === q.toLowerCase());
-
-      if (!matchedKey) {
+    function renderClientResult(query, data) {
+      if (!query) return;
+      if (!data.found || !data.client) {
         resultBox.className = "result-box offline";
         statusBadge.className = "badge offline";
         badgeText.textContent = "TIDAK DITEMUKAN";
-        resultTitle.textContent = `Pelanggan "${q}" tidak ditemukan`;
+        resultTitle.textContent = `Pelanggan "${query}" tidak ditemukan`;
         resultNote.textContent = "Pastikan penulisan nama pelanggan sesuai dengan akun Anda.";
         metaStatus.innerHTML = "Status: <strong>-</strong>";
         metaUpdate.innerHTML = "Update: <strong>-</strong>";
         return;
       }
 
-      const info = clients[matchedKey];
+      const info = data.client;
       const isOnline = (info.status || "").toLowerCase() === "online";
       const labelText = (info.label || (isOnline ? "Terhubung" : "Tidak Aktif")).replace(/PPPoE/gi, "INTERNET");
       const noteText = (info.note || "-").replace(/PPPoE/gi, "INTERNET");
@@ -603,47 +502,60 @@
       resultBox.className = "result-box " + (isOnline ? "online" : "offline");
       statusBadge.className = "badge " + (isOnline ? "online" : "offline");
       badgeText.textContent = isOnline ? "ONLINE / NORMAL" : "OFFLINE / TERPUTUS";
-      resultTitle.textContent = `${matchedKey} — ${labelText}`;
+      resultTitle.textContent = `${data.name} — ${labelText}`;
       resultNote.textContent = noteText;
       metaStatus.innerHTML = `Status: <strong>${info.status || "-"}</strong>`;
       metaUpdate.innerHTML = `Update: <strong>${info.updated_at || "-"}</strong>`;
     }
 
-    async function loadStatus() {
+    async function fetchEncryptedStatus(clientName = "") {
       try {
-        const res = await fetch(`${RAW_URL}?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        statusData = await res.json();
-        updateSyncStatus(statusData);
-        renderGlobal(statusData.global);
-        populateDropdown(statusData.clients);
+        const q = clientName.trim();
+        const payload = q ? { action: "client", name: q } : { action: "global" };
+        const encBody = await encryptPayload(payload);
 
-        const activeQuery = clientInput.value.trim() || clientSelect.value;
-        if (activeQuery) showClient(activeQuery);
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(encBody),
+          cache: "no-store",
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const encRes = await res.json();
+        const data = await decryptPayload(encRes.d);
+
+        renderGlobal(data.global);
+        updateSyncStatus(data.updated_at);
+        if (q) renderClientResult(q, data);
       } catch (err) {
         globalBox.className = "global-box offline";
         globalBox.innerHTML = `<span class="global-dot"></span><span>Gagal memuat data: <strong>${err.message}</strong></span>`;
       }
     }
 
-    clientSelect.addEventListener("change", () => {
-      clientInput.value = clientSelect.value;
-      showClient(clientSelect.value);
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = clientInput.value.trim();
+      if (!q) return;
+      localStorage.setItem("panji_wifi_client", q);
+      fetchEncryptedStatus(q);
     });
 
-    clientInput.addEventListener("input", () => {
-      const val = clientInput.value.trim();
-      const matchedKey = Object.keys(statusData.clients || {}).find(
-        (k) => k.toLowerCase() === val.toLowerCase()
-      );
-      clientSelect.value = matchedKey || "";
-      showClient(val);
+    refreshBtn.addEventListener("click", () => {
+      fetchEncryptedStatus(clientInput.value.trim());
     });
 
-    refreshBtn.addEventListener("click", loadStatus);
+    // Cek parameter ?u=Nama atau nama tersimpan di localStorage
+    const urlParam = new URLSearchParams(window.location.search).get("u");
+    const savedName = urlParam || localStorage.getItem("panji_wifi_client") || "";
+    if (savedName) {
+      clientInput.value = savedName;
+      localStorage.setItem("panji_wifi_client", savedName);
+    }
 
-    loadStatus();
-    setInterval(loadStatus, 60000);
+    fetchEncryptedStatus(savedName);
+    setInterval(() => fetchEncryptedStatus(clientInput.value.trim()), 60000);
   </script>
 </body>
 </html>
