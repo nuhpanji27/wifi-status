@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cek Status WiFi Panji Hotspot</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#060b18" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     * {
       box-sizing: border-box;
@@ -35,6 +38,18 @@
       border-radius: 22px;
       padding: 26px 24px 22px;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .stale-warning {
+      display: none;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      margin-bottom: 16px;
+      line-height: 1.45;
     }
 
     .header {
@@ -266,9 +281,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 18px;
+      gap: 10px;
+      margin-top: 16px;
       font-size: 12px;
-      color: #64748b;
+      color: #94a3b8;
     }
 
     button {
@@ -283,16 +299,60 @@
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      flex-shrink: 0;
       transition: background 0.2s, transform 0.15s;
     }
 
     button:hover { background: rgba(71, 85, 105, 0.9); }
     button:active { transform: scale(0.97); }
     button svg { width: 14px; height: 14px; }
+
+    .troubleshoot {
+      margin-top: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+    }
+
+    .troubleshoot summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #cbd5e1;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .troubleshoot summary::-webkit-details-marker { display: none; }
+
+    .troubleshoot summary::after {
+      content: "▾";
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    .troubleshoot[open] summary::after { content: "▴"; }
+
+    .troubleshoot ol {
+      margin: 10px 0 4px 18px;
+      padding: 0;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    .troubleshoot li { margin-bottom: 6px; }
+    .troubleshoot li strong { color: #e2e8f0; }
   </style>
 </head>
 <body>
   <div class="card">
+    <div id="staleWarning" class="stale-warning">
+      ⚠️ Data terakhir diperbarui lebih dari 20 menit lalu. Server utama atau koneksi ISP kemungkinan sedang mengalami kendala.
+    </div>
+
     <div class="header">
       <div class="wifi-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -337,7 +397,7 @@
     </div>
 
     <div class="footer">
-      <span>Auto-refresh tiap 60 detik</span>
+      <span id="lastUpdatedText">Memuat waktu update...</span>
       <button id="refreshBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="23 4 23 10 17 10" />
@@ -346,12 +406,23 @@
         Refresh
       </button>
     </div>
+
+    <details class="troubleshoot">
+      <summary>Internet bermasalah? Coba langkah ini dulu</summary>
+      <ol>
+        <li><strong>Cek lampu modem/router:</strong> Jika lampu <em>LOS</em> menyala merah/berkedip, kemungkinan kabel fiber terganggu—segera hubungi admin.</li>
+        <li><strong>Restart router:</strong> Cabut colokan listrik router selama 10 detik, lalu pasang kembali dan tunggu 1–2 menit.</li>
+        <li><strong>Cek status tagihan:</strong> Jika status di atas <em>Terisolir</em>, silakan lakukan pembayaran dan konfirmasi ke admin.</li>
+      </ol>
+    </details>
   </div>
 
   <script>
     const RAW_URL = "https://mikrotik-wifi-status-sync.nuhpanjialyansyah.workers.dev";
     let statusData = { global: null, clients: {} };
 
+    const staleWarning = document.getElementById("staleWarning");
+    const lastUpdatedText = document.getElementById("lastUpdatedText");
     const globalBox = document.getElementById("globalBox");
     const clientSelect = document.getElementById("clientSelect");
     const clientInput = document.getElementById("clientInput");
@@ -363,6 +434,45 @@
     const metaStatus = document.getElementById("metaStatus");
     const metaUpdate = document.getElementById("metaUpdate");
     const refreshBtn = document.getElementById("refreshBtn");
+
+    function updateSyncStatus(data) {
+      let updatedAtStr = data.updated_at || (data.global && data.global.updated_at);
+      if (!updatedAtStr && data.clients) {
+        const firstKey = Object.keys(data.clients)[0];
+        if (firstKey) updatedAtStr = data.clients[firstKey].updated_at;
+      }
+
+      if (!updatedAtStr) {
+        lastUpdatedText.textContent = "Auto-refresh tiap 60 detik";
+        staleWarning.style.display = "none";
+        return;
+      }
+
+      // Normalisasi format spasi agar aman dibaca di iOS/Safari
+      const normalized = String(updatedAtStr).includes("T")
+        ? updatedAtStr
+        : String(updatedAtStr).replace(" ", "T");
+      const updatedDate = new Date(normalized);
+
+      if (isNaN(updatedDate.getTime())) {
+        lastUpdatedText.textContent = `Update: ${updatedAtStr}`;
+        staleWarning.style.display = "none";
+        return;
+      }
+
+      const diffMin = Math.floor((Date.now() - updatedDate.getTime()) / 60000);
+
+      if (diffMin < 1) {
+        lastUpdatedText.textContent = "Diperbarui baru saja";
+      } else if (diffMin < 60) {
+        lastUpdatedText.textContent = `Diperbarui ${diffMin} menit lalu`;
+      } else {
+        const diffHour = Math.floor(diffMin / 60);
+        lastUpdatedText.textContent = `Diperbarui ${diffHour} jam lalu`;
+      }
+
+      staleWarning.style.display = diffMin >= 20 ? "block" : "none";
+    }
 
     function renderGlobal(g) {
       if (!g) return;
@@ -432,6 +542,7 @@
         const res = await fetch(`${RAW_URL}?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         statusData = await res.json();
+        updateSyncStatus(statusData);
         renderGlobal(statusData.global);
         populateDropdown(statusData.clients);
 
