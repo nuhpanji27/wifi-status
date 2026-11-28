@@ -290,6 +290,7 @@
     button {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       background: rgba(51, 65, 85, 0.75);
       color: #f8fafc;
@@ -306,6 +307,20 @@
     button:hover { background: rgba(71, 85, 105, 0.9); }
     button:active { transform: scale(0.97); }
     button svg { width: 14px; height: 14px; }
+
+    .btn-install {
+      display: none;
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+    }
+
+    .btn-install:hover {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(56, 189, 248, 0.3));
+    }
 
     .troubleshoot {
       margin-top: 16px;
@@ -407,6 +422,15 @@
       </button>
     </div>
 
+    <button id="installBtn" class="btn-install" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" y1="15" x2="12" y2="3" />
+      </svg>
+      Install Aplikasi Panji Hotspot
+    </button>
+
     <details class="troubleshoot">
       <summary>Internet bermasalah? Coba langkah ini dulu</summary>
       <ol>
@@ -420,6 +444,7 @@
   <script>
     const RAW_URL = "https://mikrotik-wifi-status-sync.nuhpanjialyansyah.workers.dev";
     let statusData = { global: null, clients: {} };
+    let deferredPrompt = null;
 
     const staleWarning = document.getElementById("staleWarning");
     const lastUpdatedText = document.getElementById("lastUpdatedText");
@@ -434,6 +459,58 @@
     const metaStatus = document.getElementById("metaStatus");
     const metaUpdate = document.getElementById("metaUpdate");
     const refreshBtn = document.getElementById("refreshBtn");
+    const installBtn = document.getElementById("installBtn");
+
+    // Registrasi Service Worker untuk PWA
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // Tangkap event Install PWA
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = "inline-flex";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") {
+        installBtn.style.display = "none";
+      }
+      deferredPrompt = null;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installBtn.style.display = "none";
+      deferredPrompt = null;
+    });
+
+    // Parser khusus format tanggal MikroTik (contoh: "nov/28/2026 13:53:40")
+    function parseMikrotikDate(str) {
+      if (!str) return null;
+      const s = String(str).trim();
+
+      const m = s.match(/^([a-z]{3})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})$/i);
+      if (m) {
+        const months = {
+          jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+          jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+        };
+        const monthIdx = months[m[1].toLowerCase()];
+        if (monthIdx !== undefined) {
+          return new Date(Number(m[3]), monthIdx, Number(m[2]), Number(m[4]), Number(m[5]), Number(m[6]));
+        }
+      }
+
+      const normalized = s.includes("T") ? s : s.replace(" ", "T");
+      const fallback = new Date(normalized);
+      return isNaN(fallback.getTime()) ? null : fallback;
+    }
 
     function updateSyncStatus(data) {
       let updatedAtStr = data.updated_at || (data.global && data.global.updated_at);
@@ -448,13 +525,8 @@
         return;
       }
 
-      // Normalisasi format spasi agar aman dibaca di iOS/Safari
-      const normalized = String(updatedAtStr).includes("T")
-        ? updatedAtStr
-        : String(updatedAtStr).replace(" ", "T");
-      const updatedDate = new Date(normalized);
-
-      if (isNaN(updatedDate.getTime())) {
+      const updatedDate = parseMikrotikDate(updatedAtStr);
+      if (!updatedDate) {
         lastUpdatedText.textContent = `Update: ${updatedAtStr}`;
         staleWarning.style.display = "none";
         return;
