@@ -97,11 +97,14 @@
     }
 
     .global-box.online { background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.32); }
+    .global-box.maintenance { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); }
     .global-box.offline { background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.32); }
     .global-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: #94a3b8; }
     .global-box.online .global-dot { background: #22c55e; animation: pulse-green 2s infinite; }
+    .global-box.maintenance .global-dot { background: #f59e0b; }
     .global-box.offline .global-dot { background: #ef4444; }
     .global-box.online strong { color: #4ade80; }
+    .global-box.maintenance strong { color: #fcd34d; }
     .global-box.offline strong { color: #f87171; }
 
     @keyframes pulse-green {
@@ -495,11 +498,22 @@
       staleWarning.style.display = diffMin >= 20 ? "block" : "none";
     }
 
-    function renderGlobal(g) {
-      if (!g) return;
-      const isOnline = (g.status || "").toLowerCase() === "online";
-      globalBox.className = "global-box " + (isOnline ? "online" : "offline");
-      globalBox.innerHTML = `<span class="global-dot"></span><span>Jaringan Pusat: <strong>${isOnline ? "NORMAL" : "GANGGUAN"}</strong></span>`;
+    function renderGlobal(g, banner) {
+      const b = banner || g;
+      if (!b) return;
+      const st = String(b.status || "normal").toLowerCase();
+      const msg = b.message ? `<br><small style="color:#94a3b8;">${b.message}</small>` : "";
+
+      if (st === "gangguan" || st === "offline") {
+        globalBox.className = "global-box offline";
+        globalBox.innerHTML = `<span class="global-dot"></span><span>Jaringan Pusat: <strong>GANGGUAN</strong>${msg}</span>`;
+      } else if (st === "maintenance") {
+        globalBox.className = "global-box maintenance";
+        globalBox.innerHTML = `<span class="global-dot"></span><span>Jaringan Pusat: <strong>MAINTENANCE</strong>${msg}</span>`;
+      } else {
+        globalBox.className = "global-box online";
+        globalBox.innerHTML = `<span class="global-dot"></span><span>Jaringan Pusat: <strong>NORMAL</strong>${msg}</span>`;
+      }
     }
 
     function populateDropdown(names, selectedName) {
@@ -575,7 +589,7 @@
         const encRes = await res.json();
         const data = await decryptPayload(encRes.d);
 
-        renderGlobal(data.global);
+        renderGlobal(data.global, data.banner);
         updateSyncStatus(data.updated_at);
         if (data.names) populateDropdown(data.names, q);
         if (q) renderClientResult(q, data);
