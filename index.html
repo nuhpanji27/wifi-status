@@ -351,6 +351,36 @@
       </svg>
       Install Aplikasi Panji Hotspot
     </button>
+    <div style="margin-top:14px;padding:12px;border-radius:12px;background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.3);text-align:left">
+  <div style="font-size:12px;font-weight:700;color:#fb7185;margin-bottom:8px">🚨 Lapor Gangguan ke Admin</div>
+  <select id="repCat" style="width:100%;padding:8px;border-radius:8px;background:#0b1220;color:#e2e8f0;border:1px solid #334155;font-size:12px;margin-bottom:6px">
+    <option value="Lampu Modem Merah (LOS)">Lampu Modem Merah (LOS)</option>
+    <option value="WiFi Tersambung Tapi Tidak Ada Internet">WiFi Tersambung Tapi Tidak Ada Internet</option>
+    <option value="Koneksi Lambat / Putus-Putus">Koneksi Lambat / Putus-Putus</option>
+  </select>
+  <input id="repNote" type="text" placeholder="Catatan singkat (opsional)..." style="width:100%;padding:8px;border-radius:8px;background:#0b1220;color:#e2e8f0;border:1px solid #334155;font-size:12px;margin-bottom:8px;box-sizing:border-box"/>
+  <button id="repBtn" onclick="kirimLapor()" style="width:100%;padding:9px;border-radius:8px;background:#e11d48;color:#fff;border:none;font-weight:700;font-size:12px;cursor:pointer">Kirim Laporan Gangguan</button>
+  <div id="repRes" style="font-size:11px;margin-top:6px;color:#34d399"></div>
+</div>
+<script>
+async function kirimLapor(){
+  const sel = document.querySelector('select');
+  const name = sel ? sel.value : '';
+  if(!name){ alert('Pilih nama pelanggan dulu di atas.'); return; }
+  const btn = document.getElementById('repBtn'), resEl = document.getElementById('repRes');
+  btn.disabled = true; btn.textContent = 'Mengirim...';
+  try {
+    const r = await fetch('https://mikrotik-wifi-status-sync.nuhpanjialyansyah.workers.dev/api/report', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ name, category: document.getElementById('repCat').value, note: document.getElementById('repNote').value })
+    });
+    const d = await r.json();
+    resEl.textContent = d.message || d.error;
+    document.getElementById('repNote').value = '';
+  } catch(e){ resEl.textContent = 'Gagal mengirim, coba lagi.'; }
+  btn.disabled = false; btn.textContent = 'Kirim Laporan Gangguan';
+}
+</script>
 
     <details class="troubleshoot">
       <summary>Internet bermasalah? Coba langkah ini dulu</summary>
