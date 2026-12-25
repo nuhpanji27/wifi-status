@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cek Status WiFi Panji Hotspot</title>
+  <title>Panji Hotspot — Cek Status WiFi</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#060b18" />
+  <meta name="theme-color" content="#05090d" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <style>
@@ -18,377 +18,463 @@
 
     body {
       min-height: 100vh;
-      background-color: #050811;
-      background-image:
-        radial-gradient(circle at 12% 15%, rgba(16, 185, 129, 0.12), transparent 45%),
-        radial-gradient(circle at 88% 85%, rgba(56, 189, 248, 0.12), transparent 45%);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.16), transparent 50%),
+        radial-gradient(circle at 85% 90%, rgba(5, 150, 105, 0.1), transparent 45%),
+        #05090d;
       color: #e2e8f0;
       display: flex;
-      align-items: center;
       justify-content: center;
-      padding: 24px 16px;
+      padding: 20px 14px 40px;
     }
 
-    .card {
+    .app {
       width: 100%;
       max-width: 440px;
-      background: rgba(12, 18, 34, 0.65);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 24px;
-      padding: 28px 24px 24px;
-      box-shadow:
-        0 30px 60px rgba(0, 0, 0, 0.6),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .stale-warning {
       display: none;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
       color: #fcd34d;
       padding: 11px 14px;
       border-radius: 14px;
-      font-size: 12.5px;
-      margin-bottom: 20px;
+      font-size: 12px;
       line-height: 1.5;
     }
 
-    .header {
+    /* HEADER RADAR */
+    .radar-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(13, 25, 23, 0.92), rgba(9, 15, 20, 0.95));
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      border-radius: 24px;
+      padding: 20px 18px 22px;
       text-align: center;
-      margin-bottom: 22px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
 
-    .wifi-icon {
-      width: 56px;
-      height: 56px;
-      margin: 0 auto 14px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(56, 189, 248, 0.25));
-      border: 1px solid rgba(56, 189, 248, 0.35);
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #ecfdf5;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #6ee7b7;
+      opacity: 0.8;
+      margin-top: 2px;
+      margin-bottom: 14px;
+    }
+
+    .radar-stage {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 28px rgba(16, 185, 129, 0.25);
     }
 
-    .wifi-icon svg { width: 28px; height: 28px; stroke: #34d399; }
+    .radar-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      animation: radar-pulse 3.2s infinite ease-out;
+    }
+    .radar-ring:nth-child(2) { animation-delay: 1.05s; }
+    .radar-ring:nth-child(3) { animation-delay: 2.1s; }
 
-    h1 {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #fff;
-      margin-bottom: 4px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    .radar-sweep {
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.36), transparent 65deg);
+      animation: radar-spin 4s linear infinite;
     }
 
-    .subtitle { font-size: 13.5px; color: #94a3b8; }
-
-    /* BANNER STATUS JARINGAN PUSAT */
-    .global-box {
+    .radar-core {
+      position: relative;
+      z-index: 2;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: rgba(6, 20, 17, 0.92);
+      border: 1.5px solid rgba(52, 211, 153, 0.65);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.35);
       display: flex;
       align-items: center;
-      gap: 12px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 14px;
-      padding: 12px 16px;
-      font-size: 13.5px;
-      color: #cbd5e1;
-      margin-bottom: 22px;
-      line-height: 1.45;
+      justify-content: center;
     }
 
-    .global-box.online { background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.3); }
-    .global-box.maintenance { background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.3); }
-    .global-box.offline { background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.3); }
+    .radar-core svg { width: 30px; height: 30px; stroke: #34d399; }
 
-    .global-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: #64748b; }
-    .global-box.online .global-dot { background: #10b981; animation: pulse-green 2s infinite; }
-    .global-box.maintenance .global-dot { background: #f59e0b; animation: pulse-orange 2s infinite; }
-    .global-box.offline .global-dot { background: #ef4444; }
+    .radar-card.offline { border-color: rgba(239, 68, 68, 0.35); }
+    .radar-card.offline .radar-ring { border-color: rgba(239, 68, 68, 0.35); }
+    .radar-card.offline .radar-sweep { background: conic-gradient(from 0deg, rgba(239, 68, 68, 0.35), transparent 65deg); }
+    .radar-card.offline .radar-core { border-color: rgba(248, 113, 113, 0.7); box-shadow: 0 0 28px rgba(239, 68, 68, 0.3); }
+    .radar-card.offline .radar-core svg { stroke: #f87171; }
 
-    .global-box.online strong { color: #4ade80; }
-    .global-box.maintenance strong { color: #fcd34d; }
-    .global-box.offline strong { color: #f87171; }
+    .radar-card.maintenance { border-color: rgba(245, 158, 11, 0.35); }
+    .radar-card.maintenance .radar-ring { border-color: rgba(245, 158, 11, 0.35); }
+    .radar-card.maintenance .radar-core { border-color: rgba(251, 191, 36, 0.7); }
+    .radar-card.maintenance .radar-core svg { stroke: #fbbf24; }
 
-    @keyframes pulse-green {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    @keyframes radar-pulse {
+      0% { transform: scale(0.45); opacity: 0.9; }
+      100% { transform: scale(1); opacity: 0; }
     }
-    @keyframes pulse-orange {
-      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
-      70% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    @keyframes radar-spin {
+      to { transform: rotate(360deg); }
     }
 
-    .field-group {
-      margin-bottom: 20px;
+    /* BENTO GRID */
+    .bento-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
-    label {
-      display: block;
-      font-size: 12.5px;
+    .bento {
+      background: rgba(13, 19, 27, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .bento-label {
+      font-size: 10.5px;
       font-weight: 700;
-      color: #94a3b8;
-      margin-bottom: 8px;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 6px;
     }
+
+    .bento-value {
+      font-size: 15px;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.3;
+    }
+
+    .bento-sub {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .status-pill .dot { width: 7px; height: 7px; border-radius: 50%; }
+
+    .st-online { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .st-online .dot { background: #10b981; }
+    .st-offline { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .st-offline .dot { background: #ef4444; }
+    .st-maintenance { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .st-maintenance .dot { background: #f59e0b; }
 
     select {
       width: 100%;
-      background: rgba(5, 8, 17, 0.65);
+      background: #080d14;
       color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 13px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 13px;
+      padding: 12px 38px 12px 13px;
       font-size: 14px;
+      font-weight: 600;
       outline: none;
-      cursor: pointer;
       appearance: none;
       -webkit-appearance: none;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
       background-repeat: no-repeat;
-      background-position: right 14px center;
-      background-size: 16px;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      background-position: right 12px center;
     }
-    select:focus {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
-    }
-    select option {
-      background: #0c1222;
-      color: #f8fafc;
-    }
+    select:focus { border-color: #10b981; }
 
-    /* HASIL STATUS PELANGGAN */
-    .result-box {
-      background: rgba(5, 8, 17, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 18px;
-      padding: 20px;
+    .client-card {
       display: none;
-      transition: all 0.3s ease;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(10, 16, 23, 0.94));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 20px;
+      padding: 16px;
+    }
+    .client-card.active { display: block; }
+    .client-card.offline {
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.08), rgba(10, 16, 23, 0.94));
+      border-color: rgba(239, 68, 68, 0.35);
     }
 
-    .result-box.active {
-      display: block;
-    }
-
-    .result-box.online {
-      border-color: rgba(16, 185, 129, 0.3);
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.06), rgba(5, 8, 17, 0.6));
-      box-shadow: 0 8px 32px rgba(16, 185, 129, 0.04);
-    }
-
-    .result-box.offline {
-      border-color: rgba(239, 68, 68, 0.28);
-      background: linear-gradient(180deg, rgba(239, 68, 68, 0.05), rgba(5, 8, 17, 0.6));
-      box-shadow: 0 8px 32px rgba(239, 68, 68, 0.04);
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      padding: 5px 12px;
-      border-radius: 99px;
-      background: rgba(148, 163, 184, 0.14);
-      color: #cbd5e1;
-      margin-bottom: 14px;
-      text-transform: uppercase;
-    }
-
-    .badge.online { background: rgba(16, 185, 129, 0.15); color: #4ade80; }
-    .badge.offline { background: rgba(239, 68, 68, 0.15); color: #f87171; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
-    .badge.online .dot { background: #10b981; }
-    .badge.offline .dot { background: #ef4444; }
-
-    .result-title { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 6px; }
-    .result-note { font-size: 13.5px; color: #94a3b8; line-height: 1.5; margin-bottom: 18px; }
-
-    .meta {
-      display: flex;
-      justify-content: flex-end;
-      font-size: 11.5px;
-      color: #64748b;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      padding-top: 12px;
-    }
-    .meta span strong { color: #94a3b8; font-weight: 600; }
-
-    .footer {
+    .client-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-top: 20px;
-      font-size: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .client-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .client-note {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .client-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
       color: #64748b;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding-top: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
     }
 
     button {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.05);
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 9px 14px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.15s;
     }
+    button:hover { background: rgba(255, 255, 255, 0.12); }
 
-    button:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
-    button:active { transform: scale(0.97); }
-    button svg { width: 14px; height: 14px; }
+    .btn-report {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.22), rgba(190, 18, 60, 0.14));
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+      font-size: 13.5px;
+    }
 
     .btn-install {
       display: none;
       width: 100%;
-      margin-top: 16px;
-      padding: 12px 14px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.12));
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      color: #e0f2fe;
-    }
-
-    .turnstile-wrap {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin: 0 -6px 8px;
-      min-height: 65px;
-      overflow: hidden;
-    }
-
-    .troubleshoot {
-      margin-top: 20px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 11px 14px;
       border-radius: 14px;
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    details.trouble {
+      background: rgba(13, 19, 27, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
       padding: 12px 14px;
       font-size: 12.5px;
     }
+    details.trouble summary { cursor: pointer; font-weight: 700; color: #cbd5e1; }
+    details.trouble ol { margin: 10px 0 2px 18px; color: #94a3b8; line-height: 1.65; }
 
-    .troubleshoot summary {
-      cursor: pointer;
-      font-weight: 700;
-      color: #cbd5e1;
-      list-style: none;
+    /* BOTTOM SHEET LAPOR GANGGUAN */
+    .sheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      background: #0c131d;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-bottom: none;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px 26px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .sheet-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 12px;
+    }
+    .sheet-head h2 { font-size: 15px; font-weight: 800; color: #fda4af; }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #070b11;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
     }
 
-    .troubleshoot summary::-webkit-details-marker { display: none; }
-    .troubleshoot summary::after { content: "▾"; font-size: 14px; color: #64748b; }
-    .troubleshoot[open] summary::after { content: "▴"; }
-    .troubleshoot ol { margin: 12px 0 4px 18px; padding: 0; color: #94a3b8; line-height: 1.65; }
-    .troubleshoot li { margin-bottom: 8px; }
-    .troubleshoot li strong { color: #e2e8f0; }
+    .turnstile-box {
+      display: flex;
+      justify-content: center;
+      margin: 4px 0 12px;
+      min-height: 65px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      background: #e11d48;
+      border: none;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .foot-note {
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
+  <main class="app">
     <div id="staleWarning" class="stale-warning">
       ⚠️ Data terakhir diperbarui lebih dari 20 menit lalu. Server utama atau koneksi ISP kemungkinan sedang mengalami kendala.
     </div>
 
-    <div class="header">
-      <div class="wifi-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 12.55a11 11 0 0 1 14.08 0" />
-          <path d="M1.42 9a16 16 0 0 1 21.16 0" />
-          <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-          <circle cx="12" cy="20" r="1" fill="#34d399" stroke="none" />
-        </svg>
+    <section id="radarCard" class="radar-card">
+      <div class="brand-title">Panji Hotspot</div>
+      <div class="brand-sub">Telemetry &amp; Network Status</div>
+      <div class="radar-stage" aria-hidden="true">
+        <div class="radar-ring"></div>
+        <div class="radar-ring"></div>
+        <div class="radar-ring"></div>
+        <div class="radar-sweep"></div>
+        <div class="radar-core">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+            <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+            <circle cx="12" cy="20" r="1" fill="#34d399" stroke="none" />
+          </svg>
+        </div>
       </div>
-      <h1>Panji Hotspot</h1>
-      <p class="subtitle">Cek status koneksi WiFi Anda secara real-time</p>
-    </div>
+    </section>
 
-    <div id="globalBox" class="global-box">
-      <span class="global-dot"></span>
-      <span>Memuat status jaringan pusat...</span>
-    </div>
-
-    <div class="field-group">
-      <label for="clientSelect">Pilih Nama Pelanggan</label>
-      <select id="clientSelect">
-        <option value="">-- Pilih nama pelanggan --</option>
-      </select>
-    </div>
-
-    <div id="resultBox" class="result-box">
-      <div id="statusBadge" class="badge"><span class="dot"></span><span id="badgeText">MENUNGGU PILIHAN</span></div>
-      <div id="resultTitle" class="result-title">Pilih nama pelanggan</div>
-      <div id="resultNote" class="result-note">Status koneksi akun Anda akan tampil di sini.</div>
-      <div class="meta">
-        <span id="metaUpdate">Update: <strong>-</strong></span>
+    <section class="bento-2">
+      <div id="globalBox" class="bento">
+        <div class="bento-label">Jaringan Pusat</div>
+        <span class="status-pill st-online"><span class="dot"></span>MEMUAT</span>
+        <div class="bento-sub">Menghubungkan...</div>
       </div>
-    </div>
+      <div class="bento">
+        <div class="bento-label">Sinkronisasi</div>
+        <div id="lastUpdatedText" class="bento-value" style="font-size:13px">Memuat...</div>
+        <div class="bento-sub">Auto-refresh 60 detik</div>
+      </div>
+    </section>
 
-    <div class="footer">
-      <span id="lastUpdatedText">Memuat waktu update...</span>
-      <button id="refreshBtn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="23 4 23 10 17 10" />
-          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-        </svg>
-        Refresh
-      </button>
-    </div>
+    <section class="bento">
+      <div class="bento-label">Pilih Nama Pelanggan</div>
+      <div class="btn-row">
+        <select id="clientSelect">
+          <option value="">-- Pilih nama pelanggan --</option>
+        </select>
+        <button id="refreshBtn" type="button" title="Refresh">↻</button>
+      </div>
+    </section>
 
-    <button id="installBtn" class="btn-install" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <polyline points="7 10 12 15 17 10" />
-        <line x1="12" y1="15" x2="12" y2="3" />
-      </svg>
-      Install Aplikasi Panji Hotspot
-    </button>
+    <section id="resultBox" class="client-card">
+      <div class="client-top">
+        <div id="statusBadge" class="status-pill st-online"><span class="dot"></span><span id="badgeText">MENUNGGU</span></div>
+        <span id="metaUpdate" style="font-size:11.5px;color:#94a3b8">Update: <strong>-</strong></span>
+      </div>
+      <div id="resultTitle" class="client-name">Pilih nama pelanggan</div>
+      <div id="resultNote" class="client-note">Status koneksi akun Anda akan tampil di sini.</div>
+      <div class="client-meta">
+        <span>Real-time Portal</span>
+        <strong style="color:#34d399">ACTIVE</strong>
+      </div>
+    </section>
 
-    <!-- FORM LAPOR GANGGUAN (DENGAN CLOUDFLARE TURNSTILE) -->
-    <div style="margin-top:14px;padding:12px;border-radius:12px;background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.3);text-align:left">
-      <div style="font-size:12px;font-weight:700;color:#fb7185;margin-bottom:8px">🚨 Lapor Gangguan ke Admin</div>
-      <select id="repCat" style="width:100%;padding:8px 34px 8px 10px;border-radius:8px;background-color:#0b1220;color:#e2e8f0;border:1px solid #334155;font-size:12px;margin-bottom:6px">
+    <button type="button" class="btn-report" onclick="openSheet()">🚨 Lapor Gangguan ke Admin</button>
+
+    <button id="installBtn" class="btn-install" type="button">⬇ Install Aplikasi Panji Hotspot</button>
+
+    <details class="trouble">
+      <summary>Internet bermasalah? Coba langkah ini dulu</summary>
+      <ol>
+        <li><strong>Cek lampu modem/router:</strong> Jika lampu <em>LOS</em> menyala merah/berkedip, hubungi admin.</li>
+        <li><strong>Restart router:</strong> Cabut listrik router 10 detik, lalu pasang kembali.</li>
+        <li><strong>Cek tagihan:</strong> Jika <em>Terisolir</em>, lakukan pembayaran lalu konfirmasi.</li>
+      </ol>
+    </details>
+
+    <div class="foot-note">v2.5 • by <strong style="color:#94a3b8">Panji Hotspot</strong></div>
+  </main>
+
+  <!-- MODAL / BOTTOM SHEET LAPOR GANGGUAN -->
+  <div id="reportSheet" class="sheet-backdrop" onclick="if(event.target===this)closeSheet()">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>🚨 Lapor Gangguan ke Admin</h2>
+        <button type="button" onclick="closeSheet()">✕</button>
+      </div>
+      <div class="bento-label">Jenis Gangguan</div>
+      <select id="repCat" class="field-input">
         <option value="Lampu Modem Merah (LOS)">Lampu Modem Merah (LOS)</option>
         <option value="WiFi Tersambung Tapi Tidak Ada Internet">WiFi Tersambung Tapi Tidak Ada Internet</option>
         <option value="Koneksi Lambat / Putus-Putus">Koneksi Lambat / Putus-Putus</option>
       </select>
-      <input id="repNote" type="text" maxlength="200" placeholder="Catatan singkat (opsional)..." style="width:100%;padding:8px 10px;border-radius:8px;background:#0b1220;color:#e2e8f0;border:1px solid #334155;font-size:12px;margin-bottom:8px;box-sizing:border-box;outline:none"/>
-      <div class="turnstile-wrap">
+      <div class="bento-label">Catatan Singkat</div>
+      <input id="repNote" class="field-input" type="text" maxlength="200" placeholder="Catatan singkat (opsional)..." />
+      <div class="turnstile-box">
         <div class="cf-turnstile" data-sitekey="0x4AAAAAAGrRwzTI_lKZ5xlT" data-theme="dark" data-size="normal"></div>
       </div>
-      <button id="repBtn" type="button" onclick="kirimLapor()" style="width:100%;padding:9px;border-radius:8px;background:#e11d48;color:#fff;border:none;font-weight:700;font-size:12px;cursor:pointer">Kirim Laporan Gangguan</button>
-      <div id="repRes" style="font-size:11px;margin-top:6px;color:#34d399"></div>
-    </div>
-
-    <details class="troubleshoot">
-      <summary>Internet bermasalah? Coba langkah ini dulu</summary>
-      <ol>
-        <li><strong>Cek lampu modem/router:</strong> Jika lampu <em>LOS</em> menyala merah/berkedip, kemungkinan kabel fiber terganggu—segera hubungi admin.</li>
-        <li><strong>Restart router:</strong> Cabut colokan listrik router selama 10 detik, lalu pasang kembali dan tunggu 1–2 menit.</li>
-        <li><strong>Cek status tagihan:</strong> Jika status di atas <em>Terisolir</em>, silakan lakukan pembayaran dan konfirmasi ke admin.</li>
-      </ol>
-    </details>
-
-    <div style="text-align:center;font-size:11px;color:#64748b;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06);">
-      v2.0 • by <strong style="color:#94a3b8;">Panji Hotspot</strong>
+      <button id="repBtn" type="button" class="btn-submit" onclick="kirimLapor()">Kirim Laporan Gangguan</button>
+      <div id="repRes" style="font-size:12px;margin-top:8px;color:#34d399;text-align:center"></div>
     </div>
   </div>
 
@@ -396,10 +482,10 @@
   <script>
     const API_URL = "https://mikrotik-wifi-status-sync.nuhpanjialyansyah.workers.dev/api/check";
     const REPORT_URL = "https://mikrotik-wifi-status-sync.nuhpanjialyansyah.workers.dev/api/report";
-    const APP_SECRET = "PanjiHotspot-Rahasia-2026!"; // Harus SAMA PERSIS dengan di Worker
+    const APP_SECRET = "PanjiHotspot-Rahasia-2026!";
     let deferredPrompt = null;
-    let cachedNames = [];
 
+    const radarCard = document.getElementById("radarCard");
     const staleWarning = document.getElementById("staleWarning");
     const lastUpdatedText = document.getElementById("lastUpdatedText");
     const globalBox = document.getElementById("globalBox");
@@ -413,14 +499,21 @@
     const refreshBtn = document.getElementById("refreshBtn");
     const installBtn = document.getElementById("installBtn");
 
-    // --- Kirim Laporan Gangguan (Turnstile + Worker) ---
-    async function kirimLapor() {
-      const name = clientSelect ? clientSelect.value : "";
-      const resEl = document.getElementById("repRes");
-      if (!name) {
+    function openSheet() {
+      if (!clientSelect.value) {
         alert("Pilih nama pelanggan dulu di atas.");
         return;
       }
+      document.getElementById("reportSheet").classList.add("open");
+    }
+    function closeSheet() {
+      document.getElementById("reportSheet").classList.remove("open");
+    }
+
+    async function kirimLapor() {
+      const name = clientSelect.value;
+      const resEl = document.getElementById("repRes");
+      if (!name) return openSheet();
 
       const token =
         (window.turnstile && turnstile.getResponse()) ||
@@ -449,7 +542,7 @@
         resEl.style.color = d.ok ? "#34d399" : "#fb7185";
         resEl.textContent = d.message || d.error || "Terjadi kesalahan.";
         if (d.ok) document.getElementById("repNote").value = "";
-      } catch (e) {
+      } catch {
         resEl.style.color = "#fb7185";
         resEl.textContent = "Gagal mengirim, coba lagi.";
       } finally {
@@ -459,7 +552,6 @@
       }
     }
 
-    // --- Enkripsi & Dekripsi AES-GCM ---
     async function getAesKey(secret) {
       const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
       return crypto.subtle.importKey("raw", hash, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
@@ -483,13 +575,10 @@
       const bin = atob(b64);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const iv = bytes.slice(0, 12);
-      const cipher = bytes.slice(12);
-      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher);
+      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, key, bytes.slice(12));
       return JSON.parse(new TextDecoder().decode(plain));
     }
 
-    // --- PWA ---
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
@@ -505,155 +594,111 @@
       if (outcome === "accepted") installBtn.style.display = "none";
       deferredPrompt = null;
     });
-    window.addEventListener("appinstalled", () => {
-      installBtn.style.display = "none";
-      deferredPrompt = null;
-    });
 
-    // --- Parser & Formatter Tanggal MikroTik ke WIB ---
-    function parseAndFormatToWib(str) {
-      if (!str) return "-";
+    function parseDateSafe(str) {
+      if (!str) return null;
       const s = String(str).trim();
       const m = s.match(/^([a-z]{3})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})$/i);
-      let dateObj = null;
-
       if (m) {
-        const months = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+        const months = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11 };
         const idx = months[m[1].toLowerCase()];
-        if (idx !== undefined) dateObj = new Date(Number(m[3]), idx, Number(m[2]), Number(m[4]), Number(m[5]), Number(m[6]));
-      } else {
-        const fallback = new Date(s.includes("T") ? s : s.replace(" ", "T"));
-        if (!isNaN(fallback.getTime())) dateObj = fallback;
+        if (idx !== undefined) return new Date(Number(m[3]), idx, Number(m[2]), Number(m[4]), Number(m[5]), Number(m[6]));
       }
+      const d = new Date(s.includes("T") ? s : s.replace(" ", "T"));
+      return isNaN(d.getTime()) ? null : d;
+    }
 
-      if (!dateObj) return s;
-
-      const dateStr = dateObj.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-      const timeStr = dateObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false });
-      return `${dateStr}, ${timeStr} WIB`;
+    function parseAndFormatToWib(str) {
+      const d = parseDateSafe(str);
+      if (!d) return str || "-";
+      return `${d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}, ${d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false })} WIB`;
     }
 
     function updateSyncStatus(updatedAtStr) {
-      if (!updatedAtStr) {
-        lastUpdatedText.textContent = "Auto-refresh tiap 60 detik";
-        staleWarning.style.display = "none";
-        return;
-      }
-      const s = String(updatedAtStr).trim();
-      const m = s.match(/^([a-z]{3})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})$/i);
-      let d = null;
-      if (m) {
-        const months = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
-        const idx = months[m[1].toLowerCase()];
-        if (idx !== undefined) d = new Date(Number(m[3]), idx, Number(m[2]), Number(m[4]), Number(m[5]), Number(m[6]));
-      } else {
-        const fallback = new Date(s.includes("T") ? s : s.replace(" ", "T"));
-        if (!isNaN(fallback.getTime())) d = fallback;
-      }
-
+      const d = parseDateSafe(updatedAtStr);
       if (!d) {
-        lastUpdatedText.textContent = `Update: ${updatedAtStr}`;
+        lastUpdatedText.textContent = "Real-time";
         staleWarning.style.display = "none";
         return;
       }
-
       const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
-      if (diffMin < 1) lastUpdatedText.textContent = "Diperbarui baru saja";
-      else if (diffMin < 60) lastUpdatedText.textContent = `Diperbarui ${diffMin} menit lalu`;
-      else lastUpdatedText.textContent = `Diperbarui ${Math.floor(diffMin / 60)} jam lalu`;
+      if (diffMin < 1) lastUpdatedText.textContent = "Baru saja";
+      else if (diffMin < 60) lastUpdatedText.textContent = `${diffMin} mnt lalu`;
+      else lastUpdatedText.textContent = `${Math.floor(diffMin / 60)} jam lalu`;
       staleWarning.style.display = diffMin >= 20 ? "block" : "none";
     }
 
     function renderGlobal(g, banner) {
       const b = banner || g;
-      if (!b) return;
-      const st = String(b.status || "normal").toLowerCase();
-      const msg = b.message ? `<br><small style="color:#94a3b8;font-size:12px;display:block;margin-top:2px;">${b.message}</small>` : "";
+      const st = String((b && b.status) || "normal").toLowerCase();
+      const msg = (b && b.message) || "Jaringan beroperasi normal.";
+      radarCard.classList.remove("offline", "maintenance");
 
       if (st === "gangguan" || st === "offline") {
-        globalBox.className = "global-box offline";
-        globalBox.innerHTML = `<span class="global-dot"></span><span>Jaringan Pusat: <strong>GANGGUAN</strong>${msg}</span>`;
+        radarCard.classList.add("offline");
+        globalBox.innerHTML = `<div class="bento-label">Jaringan Pusat</div><span class="status-pill st-offline"><span class="dot"></span>GANGGUAN</span><div class="bento-sub">${msg}</div>`;
       } else if (st === "maintenance") {
-        globalBox.className = "global-box maintenance";
-        globalBox.innerHTML = `<span class="global-dot"></span><span>Jaringan Pusat: <strong>MAINTENANCE</strong>${msg}</span>`;
+        radarCard.classList.add("maintenance");
+        globalBox.innerHTML = `<div class="bento-label">Jaringan Pusat</div><span class="status-pill st-maintenance"><span class="dot"></span>MAINTENANCE</span><div class="bento-sub">${msg}</div>`;
       } else {
-        globalBox.className = "global-box online";
-        globalBox.innerHTML = `<span class="global-dot"></span><span>Jaringan Pusat: <strong>NORMAL</strong>${msg}</span>`;
+        globalBox.innerHTML = `<div class="bento-label">Jaringan Pusat</div><span class="status-pill st-online"><span class="dot"></span>NORMAL</span><div class="bento-sub">${msg}</div>`;
       }
     }
 
     function populateDropdown(names, selectedName) {
       if (!Array.isArray(names)) return;
-      cachedNames = names;
       const target = (selectedName || clientSelect.value || "").trim().toLowerCase();
       clientSelect.innerHTML = '<option value="">-- Pilih nama pelanggan --</option>';
-      let matchedVal = "";
+      let matched = "";
       for (const name of names) {
         const opt = document.createElement("option");
         opt.value = name;
         opt.textContent = name;
         clientSelect.appendChild(opt);
-        if (name.toLowerCase() === target) matchedVal = name;
+        if (name.toLowerCase() === target) matched = name;
       }
-      clientSelect.value = matchedVal;
-    }
-
-    function resetResultBox() {
-      resultBox.className = "result-box";
-      resultBox.classList.remove("active");
-      statusBadge.className = "badge";
-      badgeText.textContent = "MENUNGGU PILIHAN";
-      resultTitle.textContent = "Pilih nama pelanggan";
-      resultNote.textContent = "Status koneksi akun Anda akan tampil di sini.";
-      metaUpdate.innerHTML = "Update: <strong>-</strong>";
+      clientSelect.value = matched;
     }
 
     function renderClientResult(query, data) {
       if (!query) {
-        resetResultBox();
+        resultBox.className = "client-card";
         return;
       }
       resultBox.classList.add("active");
       if (!data.found || !data.client) {
-        resultBox.className = "result-box offline active";
-        statusBadge.className = "badge offline";
+        resultBox.classList.add("offline");
+        statusBadge.className = "status-pill st-offline";
         badgeText.textContent = "TIDAK DITEMUKAN";
-        resultTitle.textContent = `Pelanggan tidak ditemukan`;
-        resultNote.textContent = `Akun "${query}" tidak terdaftar di MikroTik. Pastikan ejaan nama sudah sesuai.`;
+        resultTitle.textContent = "Pelanggan tidak ditemukan";
+        resultNote.textContent = `Akun "${query}" tidak terdaftar di MikroTik.`;
         metaUpdate.innerHTML = "Update: <strong>-</strong>";
         return;
       }
 
       const info = data.client;
       const isOnline = (info.status || "").toLowerCase() === "online";
-      const labelText = (info.label || (isOnline ? "Terhubung" : "Tidak Aktif")).replace(/PPPoE/gi, "INTERNET");
-
-      const fallbackNote = isOnline
-        ? "Koneksi internet Anda terhubung dan berjalan normal."
-        : "Koneksi sedang tidak aktif. Jika sudah melakukan pembayaran, silakan tunggu sistem memproses atau hubungi admin.";
-      const noteText = (info.note && info.note !== "-") ? info.note.replace(/PPPoE/gi, "INTERNET") : fallbackNote;
-
-      resultBox.className = "result-box " + (isOnline ? "online" : "offline") + " active";
-      statusBadge.className = "badge " + (isOnline ? "online" : "offline");
+      const label = (info.label || (isOnline ? "Terhubung" : "Tidak Aktif")).replace(/PPPoE/gi, "INTERNET");
+      resultBox.classList.toggle("offline", !isOnline);
+      statusBadge.className = "status-pill " + (isOnline ? "st-online" : "st-offline");
       badgeText.textContent = isOnline ? "ONLINE / NORMAL" : "OFFLINE / TERPUTUS";
-      resultTitle.textContent = `${data.name} — ${labelText}`;
-      resultNote.textContent = noteText;
+      resultTitle.textContent = `${data.name} — ${label}`;
+      resultNote.textContent = (info.note && info.note !== "-")
+        ? info.note.replace(/PPPoE/gi, "INTERNET")
+        : (isOnline ? "Koneksi internet Anda terhubung dan berjalan normal." : "Koneksi sedang tidak aktif.");
       metaUpdate.innerHTML = `Update: <strong>${parseAndFormatToWib(info.updated_at || data.updated_at)}</strong>`;
     }
 
     async function fetchEncryptedStatus(clientName = "") {
       try {
         const q = clientName.trim();
-        const payload = q ? { action: "client", name: q } : { action: "global" };
-        const encBody = await encryptPayload(payload);
-
+        const encBody = await encryptPayload(q ? { action: "client", name: q } : { action: "global" });
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(encBody),
           cache: "no-store",
         });
-
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const encRes = await res.json();
         const data = await decryptPayload(encRes.d);
@@ -663,8 +708,8 @@
         if (data.names) populateDropdown(data.names, q);
         if (q) renderClientResult(q, data);
       } catch (err) {
-        globalBox.className = "global-box offline";
-        globalBox.innerHTML = `<span class="global-dot"></span><span>Gagal memuat data: <strong>${err.message}</strong></span>`;
+        radarCard.classList.add("offline");
+        globalBox.innerHTML = `<div class="bento-label">Jaringan Pusat</div><span class="status-pill st-offline"><span class="dot"></span>ERROR</span><div class="bento-sub">${err.message}</div>`;
       }
     }
 
@@ -675,20 +720,15 @@
         fetchEncryptedStatus(val);
       } else {
         localStorage.removeItem("panji_wifi_client");
-        resetResultBox();
+        resultBox.className = "client-card";
       }
     });
 
-    refreshBtn.addEventListener("click", () => {
-      fetchEncryptedStatus(clientSelect.value);
-    });
+    refreshBtn.addEventListener("click", () => fetchEncryptedStatus(clientSelect.value));
 
-    // Cek parameter ?u=Nama atau nama tersimpan di localStorage
     const urlParam = new URLSearchParams(window.location.search).get("u");
     const savedName = urlParam || localStorage.getItem("panji_wifi_client") || "";
-    if (savedName) {
-      localStorage.setItem("panji_wifi_client", savedName);
-    }
+    if (savedName) localStorage.setItem("panji_wifi_client", savedName);
 
     fetchEncryptedStatus(savedName);
     setInterval(() => fetchEncryptedStatus(clientSelect.value), 60000);
