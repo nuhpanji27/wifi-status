@@ -7,6 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#060b18" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
   <style>
     * {
       box-sizing: border-box;
@@ -37,8 +38,8 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 24px;
       padding: 28px 24px 24px;
-      box-shadow: 
-        0 30px 60px rgba(0, 0, 0, 0.6), 
+      box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.6),
         inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
 
@@ -103,12 +104,12 @@
     .global-box.online { background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.3); }
     .global-box.maintenance { background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.3); }
     .global-box.offline { background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.3); }
-    
+
     .global-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: #64748b; }
     .global-box.online .global-dot { background: #10b981; animation: pulse-green 2s infinite; }
     .global-box.maintenance .global-dot { background: #f59e0b; animation: pulse-orange 2s infinite; }
     .global-box.offline .global-dot { background: #ef4444; }
-    
+
     .global-box.online strong { color: #4ade80; }
     .global-box.maintenance strong { color: #fcd34d; }
     .global-box.offline strong { color: #f87171; }
@@ -265,6 +266,15 @@
       color: #e0f2fe;
     }
 
+    .turnstile-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 -6px 8px;
+      min-height: 65px;
+      overflow: hidden;
+    }
+
     .troubleshoot {
       margin-top: 20px;
       background: rgba(255, 255, 255, 0.02);
@@ -361,7 +371,9 @@
         <option value="Koneksi Lambat / Putus-Putus">Koneksi Lambat / Putus-Putus</option>
       </select>
       <input id="repNote" type="text" maxlength="200" placeholder="Catatan singkat (opsional)..." style="width:100%;padding:8px 10px;border-radius:8px;background:#0b1220;color:#e2e8f0;border:1px solid #334155;font-size:12px;margin-bottom:8px;box-sizing:border-box;outline:none"/>
-      <div class="cf-turnstile" data-sitekey="0x4AAAAAAGrRwzTI_lKZ5xlT" data-theme="dark" data-size="flexible" style="margin-bottom:8px"></div>
+      <div class="turnstile-wrap">
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGrRwzTI_lKZ5xlT" data-theme="dark" data-size="normal"></div>
+      </div>
       <button id="repBtn" type="button" onclick="kirimLapor()" style="width:100%;padding:9px;border-radius:8px;background:#e11d48;color:#fff;border:none;font-weight:700;font-size:12px;cursor:pointer">Kirim Laporan Gangguan</button>
       <div id="repRes" style="font-size:11px;margin-top:6px;color:#34d399"></div>
     </div>
@@ -615,9 +627,9 @@
       const info = data.client;
       const isOnline = (info.status || "").toLowerCase() === "online";
       const labelText = (info.label || (isOnline ? "Terhubung" : "Tidak Aktif")).replace(/PPPoE/gi, "INTERNET");
-      
-      const fallbackNote = isOnline 
-        ? "Koneksi internet Anda terhubung dan berjalan normal." 
+
+      const fallbackNote = isOnline
+        ? "Koneksi internet Anda terhubung dan berjalan normal."
         : "Koneksi sedang tidak aktif. Jika sudah melakukan pembayaran, silakan tunggu sistem memproses atau hubungi admin.";
       const noteText = (info.note && info.note !== "-") ? info.note.replace(/PPPoE/gi, "INTERNET") : fallbackNote;
 
